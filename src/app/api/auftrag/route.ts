@@ -1,6 +1,8 @@
 import { createHash, randomBytes } from "node:crypto";
 import { and, count, eq, gt, sql } from "drizzle-orm";
+import { after } from "next/server";
 import { db, schema } from "@/db";
+import { sendOrderConfirmation } from "@/lib/order-mail";
 import { LEGAL_FORMS, antragSchema, fmtDmy } from "@/lib/order-input";
 import { encrypt } from "@/lib/storage";
 
@@ -9,7 +11,8 @@ import { encrypt } from "@/lib/storage";
  *   antrag        JSON der Antragsdaten (S.d)
  *   unterschrift  PNG als data:-URL (Pflicht)
  *   ausweis       Datei, optional (PDF, JPG oder PNG, höchstens 4 MB – Vercel nimmt nur 4,5 MB pro Anfrage an)
- * Antwort: { ok: true, auftrag: "GA-2026-00001", token } oder { ok: false, fehler, felder? }
+ * Antwort: { ok: true, auftrag: "GA-2026-00001", token, weiter: "/auftrag/<token>/bezahlen" } oder { ok: false, fehler, felder? }
+ * Mit dem Absenden ist die Bestellung ausgelöst. Danach leitet der Antrag auf `weiter` (Zahlungsseite) um.
  */
 const MAX_ID_BYTES = 4 * 1024 * 1024;
 const MAX_SIG_BYTES = 400 * 1024;
@@ -99,6 +102,7 @@ export async function POST(req: Request) {
         priceCents: LEGAL_FORMS[d.rf].price * 100,
         consentAt: new Date(),
         accessTokenHash: sha256(token),
+        accessTokenEnc: encrypt(Buffer.from(token)),
         ipHash,
       })
       .returning({ id: schema.orders.id });
@@ -119,5 +123,7 @@ export async function POST(req: Request) {
     return o;
   });
 
-  return Response.json({ ok: true, auftrag: order.orderNumber, token });
+  // Bestellbestätigung mit Zahlungslink nach der Antwort verschicken, damit der Kunde nicht wartet.
+  after(() => sendOrderConfirmation(order.id).catch((err) => console.error("Bestellbestätigung", err)));
+  return Response.json({ ok: true, auftrag: order.orderNumber, token, weiter: `/auftrag/${token}/bezahlen` });
 }

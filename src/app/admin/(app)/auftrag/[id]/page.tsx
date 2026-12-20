@@ -6,7 +6,7 @@ import { Suspense } from "react";
 import { ConfirmPaymentButton, DeleteIdButton, NoteForm, StatusForm, SubmittedForm } from "@/components/admin/OrderForms";
 import { Panel, fmtDateTime } from "@/components/admin/ui";
 import { GewerbeamtCard } from "@/components/admin/GewerbeamtCard";
-import { CHANNEL_LABEL, STATUS, antragOf, formatEuro, logView, orderDetail, statusInfo } from "@/lib/admin/data";
+import { CHANNEL_LABEL, PAYMENT_LABEL, PAYMENT_STATUS, STATUS, antragOf, formatEuro, logView, orderDetail, statusInfo } from "@/lib/admin/data";
 import { findGewerbeamt } from "@/lib/admin/gewerbeamt";
 import { requireAdmin } from "@/lib/admin/session";
 import { KIND_LABEL, LEGAL_FORMS, REASON_LABEL, fmtDmy, type Antrag } from "@/lib/order-input";
@@ -56,7 +56,7 @@ async function Detail({ params }: PageProps<"/admin/auftrag/[id]">) {
   const { id } = await params;
   const detail = await orderDetail(id);
   if (!detail) notFound();
-  const { order: o, uploads, events } = detail;
+  const { order: o, uploads, events, payments } = detail;
   const d = antragOf(o);
   if (d) await logView(o.id, admin.email, "Antragsdaten angesehen");
   const st = statusInfo(o.status);
@@ -174,7 +174,7 @@ async function Detail({ params }: PageProps<"/admin/auftrag/[id]">) {
               <p className="text-xs text-slate-500">Jeder Abruf wird im Verlauf festgehalten.</p>
               {ausweis && <DeleteIdButton id={o.id} />}
               <p className="border-t border-line pt-3">
-                <span className="text-slate-500">Zustimmung (Hinweis private Firma, AGB, sofortiger Beginn):</span> {fmtDateTime(o.consentAt)}
+                <span className="text-slate-500">Zustimmung (AGB, sofortiger Beginn):</span> {fmtDateTime(o.consentAt)}
               </p>
             </div>
           </Panel>
@@ -217,12 +217,29 @@ async function Detail({ params }: PageProps<"/admin/auftrag/[id]">) {
           <Panel title="Status">
             <StatusForm id={o.id} status={o.status} options={STATUS} />
           </Panel>
-          {!o.paidAt && (
-            <Panel title="Zahlung">
-              <p className="mb-3 text-sm text-slate-600">Offen: {formatEuro(o.priceCents)}. Bestätigen, sobald das Geld da ist.</p>
-              <ConfirmPaymentButton id={o.id} />
-            </Panel>
-          )}
+          <Panel title="Zahlung">
+            <p className="mb-3 text-sm text-slate-600">
+              {o.paidAt ? `Bezahlt am ${fmtDateTime(o.paidAt)}: ${formatEuro(o.priceCents)}.` : `Offen: ${formatEuro(o.priceCents)}.`}
+            </p>
+            {payments.length > 0 && (
+              <ul className="mb-3 space-y-1 text-sm">
+                {payments.map((p) => (
+                  <li key={p.id} className="flex justify-between gap-3">
+                    <span>{PAYMENT_LABEL[p.method ?? ""] ?? p.method} · {fmtDateTime(p.createdAt)}</span>
+                    <span className={p.status === "bezahlt" ? "text-green-700" : p.status === "fehlgeschlagen" ? "text-red-700" : "text-amber-700"}>
+                      {PAYMENT_STATUS[p.status] ?? p.status}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {!o.paidAt && (
+              <>
+                <p className="mb-2 text-xs text-slate-500">Bei Überweisung bestätigen, sobald das Geld da ist. Karte, PayPal und Lastschrift meldet Stripe selbst.</p>
+                <ConfirmPaymentButton id={o.id} />
+              </>
+            )}
+          </Panel>
           <Panel title="Interne Notiz">
             <NoteForm id={o.id} note={o.internalNote ?? ""} />
           </Panel>

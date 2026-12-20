@@ -7,10 +7,18 @@ Aufbau nach dem Vorbild des Grundbuchportals (Next.js, Neon/Postgres, Drizzle, L
 
 - **Website und Antrag:** `index.html`, `gewa1.js`, `gewa1.pdf` im Hauptordner. Diese Dateien bleiben unverändert
   und werden beim Bauen von `scripts/copy-static.mjs` nach `public/` kopiert. `/` zeigt `index.html`.
-- **Schnittstelle:** `POST /api/auftrag` legt einen Auftrag an (siehe unten).
+- **Bestellung:** Klick auf „Zahlungspflichtig beauftragen“ → `POST /api/auftrag` legt den Auftrag an (Bestellung ist
+  ausgelöst) → Weiterleitung auf die **Zahlungsseite** `/auftrag/<token>/bezahlen` → `/bestellung/danke`.
+- **Zahlung** wie beim Grundbuchportal: Kreditkarte, PayPal, SEPA-Lastschrift über Stripe Checkout, dazu Überweisung
+  (nur wenn `BANK_IBAN` gesetzt ist). Stripe meldet Zahlungen an `/api/stripe/webhook`; Überweisungen bestätigt ihr in
+  der Verwaltung mit „Zahlung erhalten“. Ohne `STRIPE_SECRET_KEY` läuft die Zahlungsseite im Testmodus.
 - **Verwaltung:** `src/app/admin` – Dashboard, Auftragsliste mit Suche und Status, Auftragsseite mit allen Angaben,
   ausgefülltem GewA 1 als PDF, Ausweis und Unterschrift, Einreichen beim Gewerbeamt (E-Mail, Fax oder Post),
   Status, Zahlung, Notiz und Verlauf. Einstellungen zeigen, welche Dienste konfiguriert sind.
+- **Kunden-Mails** (wie beim Grundbuchportal, SMTP über nodemailer, Texte in `src/lib/mail/customer.ts`, Vorschau unter
+  `/admin/mail-vorlagen`): Bestellbestätigung mit Zahlungslink direkt nach der Bestellung, „Zahlung erhalten“,
+  „beim Gewerbeamt eingereicht“ (beim Einreichen in der Verwaltung), Zahlungserinnerungen an Tag 2 und Tag 5
+  (täglicher Job `/api/cron/erinnerungen`). Jede Mail steht im Auftragsverlauf. Ohne SMTP-Werte Testmodus.
 - **Datenbank:** `src/db/schema.ts`, Migrationen in `drizzle/`. Laufen beim Deployment automatisch (`vercel-build`).
 
 Auftragsstatus: `eingegangen` → `bezahlt` → `eingereicht` (beim Gewerbeamt) → `bestaetigt` (Gewerbeschein da)
@@ -26,7 +34,7 @@ Auftragsstatus: `eingegangen` → `bezahlt` → `eingereicht` (beim Gewerbeamt) 
 | `unterschrift` | Unterschrift als `data:image/png;base64,…` (`sig`) |
 | `ausweis` | optional, PDF/JPG/PNG, **höchstens 4 MB** (Vercel nimmt pro Anfrage nur 4,5 MB an; Fotos im Browser vorher verkleinern) |
 
-Antwort `200 { ok: true, auftrag: "GA-2026-00001", token }` oder Fehler `{ ok: false, fehler, felder }`
+Antwort `200 { ok: true, auftrag: "GA-2026-00001", token, weiter: "/auftrag/<token>/bezahlen" }` – danach auf `weiter` umleiten, oder Fehler `{ ok: false, fehler, felder }`
 (`felder` = Namen der Felder wie in `index.html`, z. B. `["nn", "sig"]`). Höchstens 10 Aufträge pro Stunde und IP.
 Die Pflichtfelder prüft der Server noch einmal (`src/lib/order-input.ts`). Der Preis richtet sich nach der Rechtsform.
 
@@ -57,14 +65,19 @@ npm run dev                  # http://localhost:3000, Verwaltung unter /admin
 
 ## Auf Vercel einrichten
 
-1. In den Projekteinstellungen das Framework auf **Next.js** stellen (bisher „Other“), falls `vercel.json` das nicht übernimmt.
-2. Unter *Storage* eine Neon-Datenbank in **Frankfurt** mit Custom Prefix `DATABASE` verbinden.
-3. Variablen aus `.env.example` setzen: `UPLOAD_ENCRYPTION_KEY`, `CRON_SECRET`, `ADMIN_SETUP_TOKEN`.
+1. Das Framework kommt aus `vercel.json` (`"framework": "nextjs"`), in den Projekteinstellungen muss dafür nichts umgestellt werden.
+2. Unter *Storage* eine Neon-Datenbank in **Frankfurt** verbinden. Die Integration setzt `DATABASE_URL` und `DATABASE_URL_UNPOOLED` selbst.
+   Die Migrationen laufen bei jedem Build (`vercel-build`).
+3. Variablen aus `.env.example` setzen (für Vorschauen `NEXT_PUBLIC_SITE_URL` auf die Branch-Adresse `*.vercel.app`): `UPLOAD_ENCRYPTION_KEY`, `CRON_SECRET`, `ADMIN_SETUP_TOKEN`,
+   `NEXT_PUBLIC_SITE_URL`, SMTP-Zugang (`SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM`), `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, für Überweisung `BANK_INHABER`, `BANK_IBAN`, `BANK_BIC`.
+   In Stripe den Webhook `https://<domain>/api/stripe/webhook` mit `checkout.session.completed`,
+   `checkout.session.async_payment_succeeded` und `checkout.session.async_payment_failed` anlegen; PayPal und SEPA im Dashboard aktivieren.
 4. Deployen, `/admin/einrichten` öffnen, Zugang mit dem Einrichtungs-Code anlegen und QR-Code scannen.
 5. `ADMIN_SETUP_TOKEN` löschen und neu deployen.
 
 ## Noch offen
 
 - Antrag an `POST /api/auftrag` anschließen (Absenden in `index.html`).
-- Zahlung über Stripe, Rechnungen und E-Mails an Kunden (wie beim Grundbuchportal).
+- Rechnungen als PDF, wie beim Grundbuchportal.
+- Rechtstexte (Impressum, Datenschutz, AGB, Widerrufsbelehrung). Die Bestellbestätigung verweist bisher auf den Abschnitt Kontakt der Startseite.
 - Verzeichnis der Gewerbeämter mit E-Mail und Fax, danach automatischer Versand.

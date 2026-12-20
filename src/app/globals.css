@@ -34,3 +34,13 @@ body {
 .btn-secondary {
   @apply inline-flex items-center justify-center rounded-sm border border-brand-500 bg-white px-6 py-3 font-semibold text-brand-500 transition hover:bg-brand-50;
 }
+.legend {
+  @apply -mx-6 -mt-6 mb-5 border-b border-line bg-slate-50 px-6 py-3 text-base font-semibold;
+}
+/* Bezahl-Button: freundliches Grün, wie beim Grundbuchportal */
+.btn-order {
+  @apply inline-flex items-center justify-center gap-2 rounded-sm bg-green-700 px-8 py-4 text-lg font-bold text-white shadow-md transition hover:bg-green-800 focus:outline-none focus:ring-4 focus:ring-green-200;
+}
+.btn-order:disabled {
+  @apply cursor-not-allowed bg-slate-400 shadow-none hover:bg-slate-400;
+}

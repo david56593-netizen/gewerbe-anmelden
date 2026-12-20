@@ -67,10 +67,12 @@ export const orders = pgTable(
 
     priceCents: integer("price_cents").notNull(),
     paidAt: timestamp("paid_at", { withTimezone: true }),
-    /** Zustimmung zu Hinweis „private Firma“, AGB und sofortigem Beginn – Zeitpunkt als Nachweis. */
+    /** Zustimmung zu AGB und sofortigem Beginn – Zeitpunkt als Nachweis. */
     consentAt: timestamp("consent_at", { withTimezone: true }).notNull(),
     /** Geheimer Link für den Kunden (Zahlung, Nachreichen). Nur als SHA-256 gespeichert. */
     accessTokenHash: text("access_token_hash").notNull(),
+    /** Derselbe Link verschlüsselt, damit Erinnerungs-Mails den Zahlungslink enthalten können. */
+    accessTokenEnc: bytea("access_token_enc"),
     /** SHA-256 der IP (gegen Massenanfragen), nicht die IP selbst. */
     ipHash: text("ip_hash"),
 
@@ -127,6 +129,27 @@ export const orderEvents = pgTable(
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index("order_events_order_idx").on(t.orderId, t.createdAt)],
+);
+
+/** Zahlungsversuche (Stripe Checkout oder Überweisung), wie beim Grundbuchportal. */
+export const payments = pgTable(
+  "payments",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    orderId: uuid("order_id")
+      .notNull()
+      .references(() => orders.id, { onDelete: "cascade" }),
+    provider: text("provider").notNull().default("stripe"), // stripe | ueberweisung | hand
+    method: text("method"), // karte | paypal | sepa | ueberweisung
+    checkoutSessionId: text("checkout_session_id"),
+    paymentIntentId: text("payment_intent_id"),
+    amountCents: integer("amount_cents").notNull(),
+    currency: text("currency").notNull().default("eur"),
+    status: text("status").notNull().default("offen"), // offen | bezahlt | fehlgeschlagen
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    paidAt: timestamp("paid_at", { withTimezone: true }),
+  },
+  (t) => [uniqueIndex("payments_session_idx").on(t.checkoutSessionId), index("payments_order_idx").on(t.orderId)],
 );
 
 /* ------------------------------------------------------------------ */
