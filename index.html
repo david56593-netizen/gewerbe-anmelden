@@ -346,13 +346,7 @@ function body(){
   ${d.grund&&d.grund!=='neu'?`<fieldset><legend>Bisheriger Betrieb</legend>
    ${fld('frueher','Name des früheren Inhabers oder bisheriger Firmenname')}
    ${d.uvtnb?'':fld('uvt','Bisherige Berufsgenossenschaft (Unfallversicherung)')}${box('uvtnb','nicht bekannt')}
-   ${d.unrnb?'':fld('unr','Bisherige Unternehmensnummer')}${box('unrnb','nicht bekannt')}</fieldset>`:''}
-  <fieldset><legend>Erlaubnisse und Nachweise</legend>
-   ${grp('erl','Liegt für die Tätigkeit eine behördliche Erlaubnis vor?',rad('erl','nein','Nein, nicht nötig oder noch nicht erteilt')+rad('erl','ja','Ja'),'Nur bei erlaubnispflichtigen Tätigkeiten, z. B. Makler, Versicherungsvermittlung, Bewachung, Gaststätte.')}
-   ${d.erl==='ja'?fld('erltxt','Ausstellungsdatum und Behörde'):''}
-   ${d.art==='hw'?grp('hwk','Liegt eine Handwerkskarte vor?',rad('hwk','nein','Nein')+rad('hwk','ja','Ja'),'Nur bei zulassungspflichtigen Handwerken (Anlage A der Handwerksordnung).')+(d.hwk==='ja'?fld('hwktxt','Ausstellungsdatum und Handwerkskammer'):''):''}
-   ${d.nat==='andere'?grp('titelnoetig','Brauchen Sie einen Aufenthaltstitel?',rad('titelnoetig','nein','Nein')+rad('titelnoetig','ja','Ja'),'Nicht nötig z. B. für Staatsangehörige der EU, des EWR und der Schweiz.')+(d.titelnoetig==='ja'?grp('titel','Liegt ein Aufenthaltstitel vor?',rad('titel','nein','Nein')+rad('titel','ja','Ja'))+(d.titel==='ja'?fld('titeltxt','Ausstellungsdatum und Behörde'):'')+grp('aufl','Enthält er eine Auflage zur Erwerbstätigkeit?',rad('aufl','nein','Nein')+rad('aufl','ja','Ja'))+(d.aufl==='ja'?fld('afltxt','Auflage bzw. Beschränkung'):''):''):''}
-  </fieldset>`}
+   ${d.unrnb?'':fld('unr','Bisherige Unternehmensnummer')}${box('unrnb','nicht bekannt')}</fieldset>`:''}`}
  const pr=rfInfo(d.rf)[2];
  const rows=[['Anmeldung',{haupt:'Hauptniederlassung',zweig:'Zweigniederlassung',unselb:'Unselbständige Zweigstelle',reise:'Reisegewerbe'}[d.fuer]],['Anlass',{neu:'Neugründung',ueber:'Übernahme',form:'Wechsel der Rechtsform',gesell:'Gesellschaftereintritt',umwand:'Umwandlung',umzug:'Zuzug'}[d.grund]],['Rechtsform',d.rf?rfInfo(d.rf)[1]:''],['Name',[d.vn,d.nn].filter(Boolean).join(' ')],['Geburtsdatum',d.gebT?`${d.gebT}.${d.gebM}.${d.gebJ}`:''],['Wohnanschrift',A('w')],['Betriebsstätte',d.same?'wie Wohnanschrift':A('b')],['Tätigkeit',d.taet],['Beginn',d.begT?`${d.begT}.${d.begM}.${d.begJ}`:''],['E-Mail',d.w_mail]];
  return `<fieldset><legend>Ihre Angaben im Überblick</legend><div class="scroll"><table>${rows.map(([a,b])=>`<tr><th scope="row" style="width:32%">${a}</th><td style="white-space:pre-line">${b?esc(b):'<span style="color:var(--warn)">fehlt</span>'}</td></tr>`).join('')}</table></div>

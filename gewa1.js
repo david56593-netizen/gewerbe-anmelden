@@ -72,15 +72,7 @@
       if (d.unrnb) C(58); else T(incl('bisherigen Unternehmensnummer'), d.unr);
     }
 
-    // Erlaubnisse (Felder 28 bis 31)
-    if (d.erl === 'ja') { C(61); T(exact('Ausstellungsdatum und erteilende Behörde:'), d.erltxt); } else C(60);
-    if (d.art === 'hw') {
-      if (d.hwk === 'ja') { C(63); T(incl('Name der Handwerkskammer'), d.hwktxt); } else C(62);
-    }
-    if (d.nat === 'andere' && d.titelnoetig === 'ja') {
-      if (d.titel === 'ja') { C(65); T(exact('Ausstellungsdatum und erteilende Behörde'), d.titeltxt); } else C(64);
-      if (d.aufl === 'ja') { C(67); T(incl('Angabe der Auflage'), d.afltxt); } else C(66);
-    }
+    // Felder 28 bis 31 (Erlaubnisse) bleiben bewusst leer
     T(exact('Datum'), today());
 
     // Unterschrift (Feld 33) als Bild
