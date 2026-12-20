@@ -625,7 +625,63 @@ W.addEventListener('change',e=>{const t=e.target;
  if(t.type==='radio'){S.d[t.name]=t.value;delete err[t.name];save();const y=scrollY;render();scrollTo(0,y);document.getElementById(t.id)?.focus()}});
 W.addEventListener('dragover',e=>{if(e.target.closest('.drop'))e.preventDefault()});
 W.addEventListener('drop',e=>{const z=e.target.closest('.drop');if(!z)return;e.preventDefault();const f=e.dataTransfer.files[0];if(f){idFile=f;document.getElementById('idname').textContent=f.name}});
-W.addEventListener('submit',e=>{e.preventDefault();if(!validate()){render();return}document.getElementById('msg').textContent='In der fertigen Seite folgt hier die Bezahlung. In diesem Entwurf wird nichts gesendet.'});
+// Absenden an POST /api/auftrag
+const FSTEP=[['fuer','grund'],['rf','oeff','regname','regnr','anzgf','fname'],['nn','vn','gesch','gebabw','gebname','geb','gebT','gebM','gebJ','gebort','nat','natand'],['w_str','w_nr','w_plz','w_ort','w_tel','w_mail','same','b_str','b_nr','b_plz','b_ort','b_tel','b_mail','h_str','h_nr','h_plz','h_ort','h_tel','h_mail','vertreter','v_tel','v_mail','fadr'],['taet','neben','beg','begT','begM','begJ','art','vz','tz','frueher','uvt','unr']];
+const stepOf=f=>{const i=FSTEP.findIndex(a=>a.includes(f));return i<0?STEPS.length-1:i};
+const MAXID=4*1024*1024;
+async function shrink(f){
+ if(!/^image\/(jpeg|png)$/.test(f.type)||f.size<=1.5*1024*1024)return f;
+ const url=URL.createObjectURL(f);
+ try{
+  const im=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=url});
+  const k=Math.min(1,2200/Math.max(im.width,im.height));
+  const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
+  c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+  for(const q of [.85,.75,.6]){const b=await new Promise(r=>c.toBlob(r,'image/jpeg',q));if(b&&b.size<=MAXID)return new File([b],f.name.replace(/\.\w+$/,'')+'.jpg',{type:'image/jpeg'})}
+  return f;
+ }finally{URL.revokeObjectURL(url)}
+}
+let sending=false;
+W.addEventListener('submit',async e=>{
+ e.preventDefault();if(sending)return;
+ if(!validate()){render();return}
+ const btn=W.querySelector('[type=submit]'),msg=document.getElementById('msg');
+ sending=true;btn.disabled=true;btn.textContent='Wird gesendet …';msg.textContent='';
+ try{
+  const fd=new FormData();
+  fd.append('antrag',JSON.stringify(S.d));
+  fd.append('unterschrift',sig);
+  if(!S.d.idlater&&idFile){const f=await shrink(idFile);if(f.size>MAXID){err.idfile='Die Datei ist größer als 4 MB. Bitte ein kleineres Foto oder PDF wählen.';throw 0}fd.append('ausweis',f,f.name)}
+  const r=await fetch('/api/auftrag',{method:'POST',body:fd});
+  const j=await r.json().catch(()=>({ok:false,fehler:'Der Server hat nicht wie erwartet geantwortet.'}));
+  if(!j.ok){
+   const felder=j.felder||[];
+   err={};for(const f of felder)err[f==='geb'||f.startsWith('geb')&&f.length===4?'geb':f.startsWith('beg')?'beg':f]=j.fehler||'Bitte prüfen.';
+   if(felder.length){const st=Math.min(...felder.map(stepOf));if(st!==S.step){S.step=st;save()}}
+   sending=false;render();scrollTo(0,0);
+   document.getElementById('msg').textContent=j.fehler||'Der Auftrag konnte nicht gesendet werden.';
+   return;
+  }
+  try{localStorage.removeItem(KEY);sessionStorage.setItem('gewa-auftrag',JSON.stringify({auftrag:j.auftrag,token:j.token}))}catch(x){}
+  if(typeof j.weiter==='string'&&/^\/(?!\/)/.test(j.weiter)){location.href=j.weiter;return}
+  done(j.auftrag);
+ }catch(x){
+  sending=false;
+  if(x===0){render();return}
+  btn.disabled=false;btn.textContent='Zahlungspflichtig beauftragen';
+  msg.textContent='Der Auftrag konnte nicht gesendet werden. Bitte prüfen Sie Ihre Internetverbindung und versuchen Sie es erneut.';
+ }
+});
+function done(nr){
+ document.getElementById('prog').innerHTML=STEPS.map((s,i)=>`<div class="done"><span class="n">✓</span><span class="t">${s}</span><span class="s">Erledigt</span></div>`).join('');
+ document.getElementById('pbar').style.width='100%';document.getElementById('ptxt').textContent='100 % erledigt';
+ document.getElementById('atop').hidden=true;
+ document.getElementById('ah').textContent='Vielen Dank, Ihr Auftrag ist eingegangen';
+ document.getElementById('aintro').textContent='Wir prüfen Ihre Angaben und reichen die Gewerbeanmeldung beim zuständigen Gewerbeamt ein. Den Gewerbeschein schickt Ihnen das Amt direkt zu.';
+ W.innerHTML=`<p>Ihre Auftragsnummer:</p><p style="font-size:24px;font-weight:700;margin:4px 0 16px">${esc(nr)}</p><p class="small mute">Bitte geben Sie diese Nummer bei Rückfragen an.</p>`;
+ S={step:0,d:{...DEF}};sig='';idFile=null;save();
+ scrollTo(0,0);
+}
 addEventListener('hashchange',route);
 
 const start=x=>{if(x&&x.d)S={step:x.step|0,d:{...DEF,...x.d}};render();route()};
