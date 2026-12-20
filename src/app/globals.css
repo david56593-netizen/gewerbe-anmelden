@@ -1,0 +1,36 @@
+@import "tailwindcss";
+
+/* Gleiche Bausteine wie im Grundbuchportal, Farben passend zu gewerbe-anmelden.online. */
+@theme {
+  --color-brand-50: #edf3f9;
+  --color-brand-100: #d3e1ef;
+  --color-brand-500: #1f4e79;
+  --color-brand-600: #183f62;
+  --color-brand-700: #12304b;
+  --color-ink: #1b1f24;
+  --color-line: #d5d9de;
+  --color-cta: #c2410c;
+  --color-cta-dark: #9a3412;
+  --font-sans: "Source Sans 3", ui-sans-serif, system-ui, sans-serif;
+}
+
+body {
+  background: #f3f4f6;
+  color: var(--color-ink);
+}
+
+.input {
+  @apply w-full rounded-sm border border-line bg-white px-3 py-2.5 text-base outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-100;
+}
+.label {
+  @apply mb-1 block text-sm font-semibold text-slate-800;
+}
+.card {
+  @apply rounded-sm border border-line bg-white p-6;
+}
+.btn-primary {
+  @apply inline-flex items-center justify-center rounded-sm bg-brand-500 px-6 py-3 font-semibold text-white transition hover:bg-brand-600 disabled:cursor-not-allowed disabled:bg-slate-400;
+}
+.btn-secondary {
+  @apply inline-flex items-center justify-center rounded-sm border border-brand-500 bg-white px-6 py-3 font-semibold text-brand-500 transition hover:bg-brand-50;
+}

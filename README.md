@@ -1,14 +1,70 @@
-# gewerbe-anmelden.online (Entwurf)
+# gewerbe-anmelden.online
 
-Statische Website für einen privaten Antragsservice zur Gewerbeanmeldung (GewA 1).
+Privater Antragsservice zur Gewerbeanmeldung (GewA 1) mit Verwaltung unter `/admin`.
+Aufbau nach dem Vorbild des Grundbuchportals (Next.js, Neon/Postgres, Drizzle, Login mit 2FA).
 
-- `index.html` enthält Infoseite und Antrag (Antrag unter `#antrag`).
-- Kein Build-Schritt. Vercel liefert die Dateien direkt aus.
-- Bezahlung und Einreichung sind noch nicht angebunden.
+## Aufbau
 
-## Deployment auf Vercel
+- **Website und Antrag:** `index.html`, `gewa1.js`, `gewa1.pdf` im Hauptordner. Diese Dateien bleiben unverändert
+  und werden beim Bauen von `scripts/copy-static.mjs` nach `public/` kopiert. `/` zeigt `index.html`.
+- **Schnittstelle:** `POST /api/auftrag` legt einen Auftrag an (siehe unten).
+- **Verwaltung:** `src/app/admin` – Dashboard, Auftragsliste mit Suche und Status, Auftragsseite mit allen Angaben,
+  ausgefülltem GewA 1 als PDF, Ausweis und Unterschrift, Einreichen beim Gewerbeamt (E-Mail, Fax oder Post),
+  Status, Zahlung, Notiz und Verlauf. Einstellungen zeigen, welche Dienste konfiguriert sind.
+- **Datenbank:** `src/db/schema.ts`, Migrationen in `drizzle/`. Laufen beim Deployment automatisch (`vercel-build`).
 
-1. Auf vercel.com „Add New… → Project“ wählen.
-2. Dieses GitHub-Repository importieren.
-3. Framework Preset: „Other“, Build Command leer lassen, Output Directory leer lassen.
-4. „Deploy“. Danach baut Vercel jeden Push auf `main` automatisch neu.
+Auftragsstatus: `eingegangen` → `bezahlt` → `eingereicht` (beim Gewerbeamt) → `bestaetigt` (Gewerbeschein da)
+→ `abgeschlossen`, außerdem `rueckfrage`, `abgelehnt`, `storniert`.
+
+## Schnittstelle für den Antrag
+
+`POST /api/auftrag` als `multipart/form-data`:
+
+| Feld | Inhalt |
+|---|---|
+| `antrag` | JSON der Antragsdaten (`S.d` aus `index.html`) |
+| `unterschrift` | Unterschrift als `data:image/png;base64,…` (`sig`) |
+| `ausweis` | optional, PDF/JPG/PNG, **höchstens 4 MB** (Vercel nimmt pro Anfrage nur 4,5 MB an; Fotos im Browser vorher verkleinern) |
+
+Antwort `200 { ok: true, auftrag: "GA-2026-00001", token }` oder Fehler `{ ok: false, fehler, felder }`
+(`felder` = Namen der Felder wie in `index.html`, z. B. `["nn", "sig"]`). Höchstens 10 Aufträge pro Stunde und IP.
+Die Pflichtfelder prüft der Server noch einmal (`src/lib/order-input.ts`). Der Preis richtet sich nach der Rechtsform.
+
+## Datenschutz
+
+- Anmeldung für `/admin` ist **immer Pflicht**: E-Mail, Passwort (mind. 12 Zeichen, scrypt) und 6-stelliger Code aus
+  einer Authenticator-App. Sperre nach 5 Fehlversuchen je E-Mail bzw. 20 je IP für 15 Minuten. Sitzung höchstens 12 h,
+  2 h ohne Aktivität. Anders als beim Grundbuchportal gibt es keinen Schalter, um den Login abzuschalten.
+- Antragsdaten (JSON), Ausweis und Unterschrift sind mit AES-256-GCM verschlüsselt (`UPLOAD_ENCRYPTION_KEY`).
+  Unverschlüsselt liegen nur Name, E-Mail, Telefon, Rechtsform, Ort und Tätigkeit für Liste und Suche.
+- Wer Antragsdaten, Ausweis oder Unterschrift ansieht oder das PDF erzeugt, steht im Verlauf des Auftrags.
+- IP-Adressen werden nur als Hash gespeichert (gegen Massenanfragen).
+- Löschfristen: Täglicher Job `/api/cron/loeschen` (Vercel Cron). Nach Abschluss, Ablehnung oder Storno werden
+  Ausweis und Unterschrift nach 30 Tagen und die übrigen Antragsdaten nach 180 Tagen gelöscht
+  (`AUSWEIS_LOESCHEN_TAGE`, `ANTRAG_LOESCHEN_TAGE`). Die Ausweiskopie lässt sich auch sofort von Hand löschen.
+- Hosting und Datenbank in Frankfurt (`fra1`, Neon Frankfurt).
+
+## Lokal starten
+
+```bash
+cp .env.example .env.local   # Werte eintragen, Schlüssel erzeugen (Befehl steht in der Datei)
+npm install
+npm run db:migrate
+npm run dev                  # http://localhost:3000, Verwaltung unter /admin
+```
+
+Änderungen an `index.html` werden erst nach `npm run static` (oder Neustart von `npm run dev`) sichtbar.
+
+## Auf Vercel einrichten
+
+1. In den Projekteinstellungen das Framework auf **Next.js** stellen (bisher „Other“), falls `vercel.json` das nicht übernimmt.
+2. Unter *Storage* eine Neon-Datenbank in **Frankfurt** mit Custom Prefix `DATABASE` verbinden.
+3. Variablen aus `.env.example` setzen: `UPLOAD_ENCRYPTION_KEY`, `CRON_SECRET`, `ADMIN_SETUP_TOKEN`.
+4. Deployen, `/admin/einrichten` öffnen, Zugang mit dem Einrichtungs-Code anlegen und QR-Code scannen.
+5. `ADMIN_SETUP_TOKEN` löschen und neu deployen.
+
+## Noch offen
+
+- Antrag an `POST /api/auftrag` anschließen (Absenden in `index.html`).
+- Zahlung über Stripe, Rechnungen und E-Mails an Kunden (wie beim Grundbuchportal).
+- Verzeichnis der Gewerbeämter mit E-Mail und Fax, danach automatischer Versand.
