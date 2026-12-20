@@ -11,7 +11,7 @@
     "typecheck": "tsc --noEmit",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
-    "vercel-build": "node scripts/migrate.mjs && npm run build"
+    "vercel-build": "node scripts/migrate.mjs && node scripts/seed-test-admin.mjs && npm run build"
   },
   "dependencies": {
     "@types/nodemailer": "^8.0.2",

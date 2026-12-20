@@ -13,6 +13,9 @@ const WINDOW_MS = 15 * 60_000;
 const MAX_FAILS_PER_EMAIL = 5;
 const MAX_FAILS_PER_IP = 20;
 
+/** Testzugang aus scripts/seed-test-admin.mjs: nur in Vorschau-Deployments und lokal nutzbar. */
+const TEST_ADMIN_EMAIL = "test@gewerbe-anmelden.online";
+
 const norm = (email: unknown) => String(email ?? "").trim().toLowerCase().slice(0, 200);
 
 /** Anmeldung mit E-Mail und Passwort. */
@@ -39,7 +42,8 @@ export async function login(_prev: FormState, form: FormData): Promise<FormState
 
   const [user] = await db.select().from(schema.adminUsers).where(eq(schema.adminUsers.email, email));
   const pwOk = await verifyPassword(password, user?.passwordHash ?? DUMMY_HASH);
-  const ok = !!user && pwOk && !user.disabled;
+  const testBlocked = email === TEST_ADMIN_EMAIL && process.env.VERCEL_ENV === "production";
+  const ok = !!user && pwOk && !user.disabled && !testBlocked;
   await db.insert(schema.adminLoginAttempts).values({ email, ip, success: ok });
   if (!ok) return { error: "Anmeldung fehlgeschlagen. Bitte E-Mail und Passwort prüfen.", email };
 
