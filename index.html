@@ -4,161 +4,326 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>gewerbe-anmelden.online</title>
-<meta name="claude:search" content="Website-Entwurf für einen privaten, kostenpflichtigen Antragsservice zur Gewerbeanmeldung (GewA 1) in Deutschland. Sachliches, formelles Layout mit Startseite, Ratgeber und mehrstufigem Online-Antrag mit Vorab-Prüfung. Deutlicher Hinweis, dass es keine Behörde ist und die Anmeldung auch direkt beim Gewerbeamt möglich ist.">
-<meta name="description" content="Gewerbeanmeldung online beauftragen: Vorab-Prüfung, Festpreis ab 49 €, Einreichung beim zuständigen Gewerbeamt. Privater Service, keine Behörde.">
+<meta name="claude:search" content="Website-Entwurf für einen privaten, kostenpflichtigen Antragsservice zur Gewerbeanmeldung (GewA 1) in Deutschland. Sachliches, formelles Layout mit Seitennavigation, rechtlichen Erläuterungen, Kostenübersicht und einem mehrstufigen Online-Antrag mit Vorab-Check. Deutlicher Hinweis, dass es keine Behörde ist und die Anmeldung auch direkt beim Gewerbeamt möglich ist.">
+<meta name="description" content="Privater, kostenpflichtiger Antragsservice zur Gewerbeanmeldung (GewA 1). Keine Behörde. Die Anmeldung ist auch direkt beim zuständigen Gewerbeamt möglich.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#111418);--ink:light-dark(#1b1f24,#e6e8eb);--mute:light-dark(#555c66,#9ba3ad);
+--line:light-dark(#d5d9de,#2d333b);--soft:light-dark(#f3f5f7,#181c21);--acc:light-dark(#1f4e79,#7fb0e0);--accink:light-dark(#ffffff,#0e1114);
+--note:light-dark(#fff8e1,#2a2412);--notebd:light-dark(#e0b000,#8a6d00);--warn:light-dark(#8a3b00,#ffb27a);--ok:light-dark(#1d6b3a,#76d39a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Source Sans 3",Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.15;margin:0 0 .5em;font-weight:700}
+h1{font-size:clamp(30px,4vw,40px)}h2{font-size:24px;margin-top:1.8em;padding-top:.2em}h3{font-size:19px}
+p,li{max-width:72ch}
+a{color:var(--acc)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.mute{color:var(--mute)}.small{font-size:15px}
+
+.private{background:var(--note);border-bottom:2px solid var(--notebd);padding:9px max(4vw,16px);font-size:15px}
+.private b{font-weight:700}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar{max-width:1240px;margin:0 auto;padding:12px max(4vw,16px);display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.brand{font-weight:700;font-size:20px;color:var(--ink);text-decoration:none}
+.brand small{display:block;font-weight:400;font-size:13px;color:var(--mute);line-height:1.2}
+.bar nav{margin-left:auto;display:flex;gap:20px;flex-wrap:wrap}
+.bar nav a{color:var(--ink);text-decoration:none;font-size:16px}
+.bar nav a:hover{text-decoration:underline}
+
+.page{max-width:1240px;margin:0 auto;padding:28px max(4vw,16px) 56px;display:grid;grid-template-columns:230px minmax(0,1fr) 300px;gap:36px;align-items:start}
+.toc{position:sticky;top:84px;border:1px solid var(--line);font-size:15px}
+.toc b{display:block;padding:10px 14px;background:var(--soft);border-bottom:1px solid var(--line)}
+.toc a{display:block;padding:8px 14px;color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line)}
+.toc a:last-child{border-bottom:0}
+.toc a:hover{background:var(--soft)}
+.crumb{font-size:14px;color:var(--mute);margin-bottom:8px}
+.box{border-left:4px solid var(--notebd);background:var(--note);padding:14px 18px;margin:20px 0}
+.box p{margin:.3em 0}
+.side{position:sticky;top:84px;display:grid;gap:16px}
+.card{border:1px solid var(--line)}
+.card h3{margin:0;padding:12px 16px;background:var(--acc);color:var(--accink);font-size:17px}
+.card .in{padding:14px 16px}
+.card dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px;font-size:15px}
+.card dt{color:var(--mute)}.card dd{margin:0;font-weight:600}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;border:2px solid var(--acc);background:var(--acc);color:var(--accink);font:600 16px "Source Sans 3",Arial,sans-serif;cursor:pointer;text-decoration:none;border-radius:3px}
+.btn.sec{background:transparent;color:var(--acc)}
+.btn.full{width:100%;margin-top:12px}
+table{width:100%;border-collapse:collapse;font-size:16px;margin:12px 0}
+th,td{text-align:left;border:1px solid var(--line);padding:8px 12px;vertical-align:top}
+th{background:var(--soft);font-weight:600}
+.steps{counter-reset:s;list-style:none;padding:0}
+.steps li{counter-increment:s;position:relative;padding-left:44px;margin-bottom:14px}
+.steps li::before{content:counter(s);position:absolute;left:0;top:0;width:30px;height:30px;border:2px solid var(--acc);color:var(--acc);font-weight:700;display:grid;place-items:center;border-radius:50%}
+details{border-bottom:1px solid var(--line);padding:10px 0}
+summary{cursor:pointer;font-weight:600;min-height:32px}
+@media(max-width:1080px){.page{grid-template-columns:minmax(0,1fr) 280px}.toc{display:none}}
+@media(max-width:760px){.page{grid-template-columns:minmax(0,1fr)}.side{position:static}}
+
+/* Antrag */
+#antrag{display:none}
+body.form #antrag{display:block}body.form #info{display:none}
+.fwrap{max-width:860px;margin:0 auto;padding:28px max(4vw,16px) 56px}
+.prog{display:flex;flex-wrap:wrap;border:1px solid var(--line);margin:18px 0 24px;font-size:15px}
+.prog span{flex:1 1 140px;padding:10px 12px;border-right:1px solid var(--line);color:var(--mute)}
+.prog span:last-child{border-right:0}
+.prog span b{display:block;font-size:13px;font-weight:600}
+.prog .on{background:var(--acc);color:var(--accink)}
+.prog .done{color:var(--ink)}
+fieldset{border:1px solid var(--line);padding:16px 18px 18px;margin:0 0 18px}
+legend{font-weight:700;padding:0 6px}
+.radio{display:flex;gap:10px;align-items:flex-start;padding:8px 0;cursor:pointer}
+.radio input{width:20px;height:20px;margin:3px 0 0;flex:none;accent-color:var(--acc)}
+.radio i{display:block;font-style:normal;color:var(--mute);font-size:15px}
+label.f{display:block;margin-top:12px;font-weight:600}
+label.f input,label.f select,label.f textarea{display:block;width:100%;margin-top:5px;font:16px "Source Sans 3",Arial,sans-serif;padding:10px 12px;border:1px solid var(--mute);border-radius:2px;background:var(--bg);color:var(--ink);min-height:44px}
+label.f textarea{min-height:90px;resize:vertical}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0 16px}
+.hint{margin-top:12px;padding:10px 14px;border-left:4px solid var(--acc);background:var(--soft);font-size:16px}
+.hint.warn{border-color:var(--warn);color:var(--warn)}
+.hint.ok{border-color:var(--ok);color:var(--ok)}
+.hint:empty{display:none}
+.acts{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:8px}
+.consent{display:flex;gap:10px;align-items:flex-start;margin-top:14px}
+.consent input{width:20px;height:20px;margin-top:3px;flex:none}
+
+footer{border-top:1px solid var(--line);background:var(--soft)}
+footer .bar{align-items:flex-start;padding-block:24px;font-size:15px}
+footer .bar div{flex:1 1 220px}
+footer a{color:var(--ink)}
+</style>
 </head>
 <body>
+
 <div class="private" role="note"><b>Privater, kostenpflichtiger Antragsservice. Keine Behörde.</b> Sie können Ihr Gewerbe auch selbst und ohne Servicegebühr beim zuständigen Gewerbeamt anmelden.</div>
 
 <header>
  <div class="bar">
-  <a class="brand" href="index.html">gewerbe-anmelden.online<small>Privater Antragsservice, keine Behörde</small></a>
-  <nav aria-label="Hauptnavigation"><a href="index.html">Startseite</a><a href="gewerbeanmeldung.html">Ratgeber</a><a href="index.html#preise">Preise</a><a href="#kontakt">Kontakt</a></nav>
-  <a class="btn" href="antrag.html">Antrag starten</a>
+  <a class="brand" href="#">gewerbe-anmelden.online<small>Privater Antragsservice, keine Behörde</small></a>
+  <nav aria-label="Hauptnavigation"><a href="#">Startseite</a><a href="#kontakt">Kontakt</a><a href="#kontakt">Impressum</a></nav>
  </div>
 </header>
 
-<main>
-<section class="hero">
- <div class="bar">
-  <div>
-   <div class="crumb">Gewerbeanzeige nach § 14 GewO · Vordruck GewA 1</div>
-   <h1>Gewerbeanmeldung online beauftragen</h1>
-   <p class="lead">Wir prüfen Ihre Angaben, erstellen den Vordruck GewA 1 und reichen ihn beim zuständigen Gewerbeamt ein. Zum Festpreis, den Sie vorher kennen.</p>
-   <form class="quick" id="quick" novalidate>
-    <b>Was möchten Sie anmelden?</b>
-    <label class="f" for="q-taet">Ihre Tätigkeit<input id="q-taet" name="taet" type="text" placeholder="z. B. Onlinehandel mit Fahrradzubehör"></label>
-    <div class="row">
-     <label class="f" for="q-rf">Rechtsform<select id="q-rf" name="rf"><option value="einzel">Einzelunternehmen (49 €)</option><option value="gbr">GbR, OHG, KG (69 €)</option><option value="gmbh">GmbH, UG (79 €)</option></select></label>
-     <button class="btn" type="submit">Weiter zum Antrag</button>
-    </div>
-    <p class="small mute" style="margin:10px 0 0">Zzgl. Gebühr des Gewerbeamts. Kostenlose Alternative: Anmeldung direkt beim Gewerbeamt.</p>
-   </form>
-  </div>
-  <svg class="doc" viewBox="0 0 400 470" role="img" aria-label="Ausgefüllter Vordruck GewA 1 mit Prüfvermerk">
-   <rect x="60" y="30" width="300" height="400" fill="#e6e9ee"/>
-   <rect x="40" y="14" width="300" height="400" fill="#ffffff" stroke="#c9ced6"/>
-   <rect x="40" y="14" width="300" height="46" fill="#1f4e79"/>
-   <text x="58" y="44" fill="#fff" font-family="Source Sans 3,Arial" font-size="17" font-weight="700">Gewerbe-Anmeldung</text>
-   <text x="280" y="44" fill="#cfe0f2" font-family="Source Sans 3,Arial" font-size="14">GewA 1</text>
-   <g font-family="Source Sans 3,Arial" font-size="11" fill="#555c66">
-    <text x="58" y="86">1 Name</text><text x="200" y="86">2 Vorname</text>
-    <text x="58" y="136">3 Geburtsdatum</text><text x="200" y="136">4 Staatsangehörigkeit</text>
-    <text x="58" y="186">5 Anschrift der Betriebsstätte</text>
-    <text x="58" y="236">15 Angemeldete Tätigkeit</text>
-    <text x="58" y="316">17 Beginn der Tätigkeit</text><text x="200" y="316">19 Zahl der Beschäftigten</text>
-   </g>
-   <g fill="none" stroke="#c9ced6"><rect x="58" y="92" width="128" height="26"/><rect x="200" y="92" width="122" height="26"/><rect x="58" y="142" width="128" height="26"/><rect x="200" y="142" width="122" height="26"/><rect x="58" y="192" width="264" height="26"/><rect x="58" y="242" width="264" height="54"/><rect x="58" y="322" width="128" height="26"/><rect x="200" y="322" width="122" height="26"/></g>
-   <g fill="#1b1f24" opacity=".75"><rect x="64" y="101" width="70" height="8" rx="2"/><rect x="206" y="101" width="54" height="8" rx="2"/><rect x="64" y="151" width="60" height="8" rx="2"/><rect x="206" y="151" width="44" height="8" rx="2"/><rect x="64" y="201" width="170" height="8" rx="2"/><rect x="64" y="252" width="230" height="8" rx="2"/><rect x="64" y="266" width="190" height="8" rx="2"/><rect x="64" y="280" width="120" height="8" rx="2"/><rect x="64" y="331" width="58" height="8" rx="2"/><rect x="206" y="331" width="20" height="8" rx="2"/></g>
-   <path d="M64 392c14-16 24 6 36-6s18-12 30 2" fill="none" stroke="#1f4e79" stroke-width="2"/>
-   <line x1="58" y1="398" x2="190" y2="398" stroke="#c9ced6"/>
-   <g transform="rotate(-10 300 380)">
-    <circle cx="300" cy="380" r="46" fill="#ffffff" stroke="#1d6b3a" stroke-width="4"/>
-    <circle cx="300" cy="380" r="38" fill="none" stroke="#1d6b3a" stroke-width="1.5"/>
-    <path d="M282 381l12 12 24-26" fill="none" stroke="#1d6b3a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
-    <text x="300" y="413" text-anchor="middle" fill="#1d6b3a" font-family="Source Sans 3,Arial" font-size="9" font-weight="700">GEPRÜFT</text>
-   </g>
-  </svg>
- </div>
-</section>
+<div id="info" class="page">
+ <nav class="toc" aria-label="Auf dieser Seite">
+  <b>Auf dieser Seite</b>
+  <a href="#recht">Rechtsgrundlagen</a>
+  <a href="#wer">Wer muss anmelden?</a>
+  <a href="#erlaubnis">Erlaubnispflichtige Tätigkeiten</a>
+  <a href="#amt">Zuständige Stelle</a>
+  <a href="#unterlagen">Benötigte Unterlagen</a>
+  <a href="#ablauf">Ablauf des Antrags</a>
+  <a href="#kosten">Kosten</a>
+  <a href="#fristen">Fristen und Bußgelder</a>
+  <a href="#danach">Nach der Anmeldung</a>
+  <a href="#faq">Häufige Fragen</a>
+ </nav>
 
-<div class="facts">
- <div><b>ab 49 €</b>Festpreis inkl. USt.</div>
- <div><b>ca. 10 Min.</b>zum Ausfüllen</div>
- <div><b>Vorab-Prüfung</b>Freiberuf, Erlaubnis, Handwerk</div>
- <div><b>Geld zurück</b>wenn kein Gewerbe nötig ist</div>
+ <main>
+  <div class="crumb">Gewerberecht · Gewerbeanzeige</div>
+  <h1>Gewerbeanmeldung nach § 14 Gewerbeordnung</h1>
+  <p>Wer ein stehendes Gewerbe, eine Zweigniederlassung oder eine unselbständige Zweigstelle betreibt, muss dies nach § 14 Abs. 1 GewO gleichzeitig mit dem Beginn der Tätigkeit der zuständigen Behörde anzeigen. Die Anzeige erfolgt auf dem bundeseinheitlichen Vordruck GewA 1.</p>
+
+  <div class="box">
+   <p><b>Hinweis: Privater Antragsservice, kein Angebot einer Behörde.</b></p>
+   <p>gewerbe-anmelden.online bereitet Ihre Gewerbeanmeldung anhand Ihrer Angaben vor und reicht sie in Ihrem Auftrag beim zuständigen Gewerbeamt ein. Dafür berechnen wir eine Servicegebühr ab 49 € (inkl. USt.). Die Gebühr des Amts kommt hinzu.</p>
+   <p>Die Anmeldung ist auch direkt beim Gewerbeamt möglich, häufig online über das Serviceportal Ihrer Gemeinde. Allgemeine Informationen bietet das <a href="https://www.existenzgruender.de/" rel="noopener">Existenzgründungsportal des Bundes</a>.</p>
+  </div>
+
+  <h2 id="recht">Rechtsgrundlagen</h2>
+  <p>Maßgeblich sind § 14 der Gewerbeordnung (GewO) und die Gewerbeanzeigeverordnung (GewAnzV). Die Anzeige dient der Überwachung der Gewerbeausübung, der Statistik und der Information weiterer Stellen wie Finanzamt, Kammer und Berufsgenossenschaft.</p>
+
+  <h2 id="wer">Wer muss ein Gewerbe anmelden?</h2>
+  <p>Anzuzeigen sind insbesondere:</p>
+  <ul>
+   <li>die Neugründung eines Betriebs,</li>
+   <li>die Übernahme eines bestehenden Betriebs durch Kauf, Pacht oder Erbfolge,</li>
+   <li>die Verlegung des Betriebs in eine andere Gemeinde,</li>
+   <li>die Gründung einer Zweigniederlassung oder unselbständigen Zweigstelle,</li>
+   <li>ein Wechsel der Rechtsform oder der Eintritt neuer Gesellschafter.</li>
+  </ul>
+  <p>Nicht anzeigepflichtig sind freie Berufe im Sinne von § 18 EStG (z. B. Ärzte, Rechtsanwälte, Architekten, Journalisten), die Land- und Forstwirtschaft sowie die Verwaltung eigenen Vermögens. Freiberufler melden sich nur beim Finanzamt. Unser Antrag prüft dies vorab. Stellt sich vor der Einreichung heraus, dass keine Anzeigepflicht besteht, erstatten wir die Servicegebühr vollständig.</p>
+
+  <h2 id="erlaubnis">Erlaubnispflichtige Tätigkeiten</h2>
+  <p>Für einige Tätigkeiten genügt die Anzeige nicht. Sie benötigen vor Beginn zusätzlich eine Erlaubnis oder Eintragung:</p>
+  <table>
+   <thead><tr><th>Tätigkeit</th><th>Erforderlich</th></tr></thead>
+   <tbody>
+    <tr><td>Immobilien-, Darlehensvermittlung, Bauträger</td><td>Erlaubnis nach § 34c GewO</td></tr>
+    <tr><td>Versicherungsvermittlung</td><td>Erlaubnis nach § 34d GewO</td></tr>
+    <tr><td>Finanzanlagenvermittlung</td><td>Erlaubnis nach § 34f GewO</td></tr>
+    <tr><td>Bewachungsgewerbe</td><td>Erlaubnis nach § 34a GewO</td></tr>
+    <tr><td>Gastronomie mit Alkoholausschank</td><td>je nach Bundesland Gaststättenerlaubnis</td></tr>
+    <tr><td>Zulassungspflichtiges Handwerk</td><td>Eintragung in die Handwerksrolle</td></tr>
+   </tbody>
+  </table>
+
+  <h2 id="amt">Zuständige Stelle</h2>
+  <p>Zuständig ist das Gewerbeamt der Gemeinde, in der die Betriebsstätte liegt. Je nach Ort heißt die Stelle Gewerbeamt, Ordnungsamt oder Bürgeramt. Wir ermitteln sie anhand der Anschrift Ihrer Betriebsstätte und reichen digital ein, wo die Gemeinde dies anbietet, sonst per Post.</p>
+
+  <h2 id="unterlagen">Benötigte Unterlagen</h2>
+  <ul>
+   <li>gültiger Personalausweis oder Reisepass,</li>
+   <li>bei GmbH, UG, OHG oder KG ein aktueller Handelsregisterauszug,</li>
+   <li>bei erlaubnispflichtigen Tätigkeiten die Erlaubnis,</li>
+   <li>bei zulassungspflichtigem Handwerk die Handwerkskarte,</li>
+   <li>bei Staatsangehörigen außerhalb der EU ein Aufenthaltstitel, der eine selbständige Tätigkeit erlaubt.</li>
+  </ul>
+
+  <h2 id="ablauf">Ablauf des Antrags</h2>
+  <ol class="steps">
+   <li><b>Vorab-Prüfung.</b> Sie beschreiben Ihre Tätigkeit. Wir weisen auf Freiberuflichkeit, Erlaubnispflichten und Handwerksrolle hin.</li>
+   <li><b>Angaben erfassen.</b> Die Felder des GewA 1 werden Schritt für Schritt abgefragt. Nicht zutreffende Felder entfallen.</li>
+   <li><b>Prüfung und Auftrag.</b> Sie sehen alle Angaben und den Gesamtpreis, bevor Sie den Auftrag erteilen.</li>
+   <li><b>Einreichung.</b> Wir reichen die Anzeige beim zuständigen Gewerbeamt ein und senden Ihnen eine Kopie.</li>
+   <li><b>Bestätigung.</b> Das Gewerbeamt stellt die Empfangsbestätigung (Gewerbeschein) aus und sendet sie Ihnen zu.</li>
+  </ol>
+
+  <h2 id="kosten">Kosten</h2>
+  <table>
+   <thead><tr><th>Rechtsform</th><th>Servicegebühr gewerbe-anmelden.online</th><th>Gebühr des Amts</th></tr></thead>
+   <tbody>
+    <tr><td>Einzelunternehmen</td><td>49 €</td><td rowspan="3">ca. 15–65 €, je nach Gemeinde, direkt an das Amt</td></tr>
+    <tr><td>GbR, OHG, KG</td><td>69 €</td></tr>
+    <tr><td>GmbH, UG</td><td>79 €</td></tr>
+   </tbody>
+  </table>
+  <p class="small mute">Alle Servicegebühren inkl. 19 % USt. Die Gebühr des Amts richtet sich nach der Gebührensatzung der Gemeinde. Die Spanne ist ein Erfahrungswert.</p>
+
+  <h2 id="fristen">Fristen und Bußgelder</h2>
+  <p>Die Anzeige ist gleichzeitig mit dem Beginn der Tätigkeit zu erstatten (§ 14 Abs. 1 GewO). Eine unterlassene oder verspätete Anzeige ist eine Ordnungswidrigkeit und kann nach § 146 GewO mit einer Geldbuße bis zu 1.000 € geahndet werden.</p>
+
+  <h2 id="danach">Nach der Anmeldung</h2>
+  <p>Das Gewerbeamt leitet Ihre Daten nach § 14 GewO an Finanzamt, IHK oder Handwerkskammer, Berufsgenossenschaft und Statistisches Landesamt weiter. Folgendes bleibt jedoch Ihre Aufgabe:</p>
+  <table>
+   <thead><tr><th>Aufgabe</th><th>Frist</th></tr></thead>
+   <tbody>
+    <tr><td>Fragebogen zur steuerlichen Erfassung über ELSTER an das Finanzamt</td><td>innerhalb eines Monats nach Beginn</td></tr>
+    <tr><td>Entscheidung zur Kleinunternehmerregelung (§ 19 UStG: höchstens 25.000 € Umsatz im Vorjahr, 100.000 € im laufenden Jahr)</td><td>mit dem Steuerfragebogen</td></tr>
+    <tr><td>Anmeldung bei der Berufsgenossenschaft</td><td>innerhalb einer Woche</td></tr>
+    <tr><td>Meldung der Selbständigkeit an die Krankenkasse</td><td>bei Beginn</td></tr>
+   </tbody>
+  </table>
+  <p class="small mute">Nach Ihrem Auftrag erhalten Sie diese Aufstellung passend zu Ihren Angaben.</p>
+
+  <h2 id="faq">Häufige Fragen</h2>
+  <details><summary>Ist gewerbe-anmelden.online eine Behörde?</summary><p>Nein. gewerbe-anmelden.online ist ein privates Unternehmen und mit keiner Behörde verbunden. Den Gewerbeschein stellt allein das zuständige Gewerbeamt aus.</p></details>
+  <details><summary>Muss ich einen Service nutzen?</summary><p>Nein. Sie können die Anmeldung jederzeit selbst beim Gewerbeamt vornehmen und zahlen dann nur die Gebühr des Amts.</p></details>
+  <details><summary>Wie lange dauert die Bearbeitung?</summary><p>Das hängt vom Gewerbeamt ab. Digitale Einreichungen werden oft innerhalb weniger Tage bearbeitet, auf dem Postweg dauert es meist zwei bis drei Wochen.</p></details>
+  <details><summary>Kann ich den Auftrag widerrufen?</summary><p>Ja, innerhalb von 14 Tagen nach den gesetzlichen Regeln für Verbraucher. Wurde der Antrag auf Ihren ausdrücklichen Wunsch bereits eingereicht, erlischt das Widerrufsrecht.</p></details>
+ </main>
+
+ <aside class="side">
+  <div class="card">
+   <h3>Online beauftragen</h3>
+   <div class="in">
+    <dl>
+     <dt>Formular</dt><dd>GewA 1</dd>
+     <dt>Servicegebühr</dt><dd>ab 49 € inkl. USt.</dd>
+     <dt>Gebühr des Amts</dt><dd>ca. 15–65 €, separat</dd>
+     <dt>Dauer</dt><dd>ca. 10 Minuten</dd>
+    </dl>
+    <a class="btn full" href="#antrag">Antrag starten</a>
+    <p class="small mute" style="margin:10px 0 0">Privater Service. Kostenlose Alternative: direkt beim Gewerbeamt.</p>
+   </div>
+  </div>
+ </aside>
 </div>
 
-<section class="sec">
- <h2>So läuft Ihre Gewerbeanmeldung ab</h2>
- <div class="flow">
-  <div><h3>Tätigkeit prüfen</h3><p>Wir sagen Ihnen, ob Sie ein Gewerbe brauchen und ob eine Erlaubnis nötig ist.</p></div>
-  <div><h3>Angaben machen</h3><p>Geführte Fragen zum GewA 1. Was nicht zutrifft, wird übersprungen.</p></div>
-  <div><h3>Prüfen und beauftragen</h3><p>Alle Angaben und der Gesamtpreis auf einen Blick, bevor Sie zahlen.</p></div>
-  <div><h3>Einreichung beim Amt</h3><p>Digital, wo das Amt es anbietet, sonst per Post. Sie erhalten eine Kopie.</p></div>
+<section id="antrag" aria-labelledby="ah">
+ <div class="fwrap">
+  <div class="crumb"><a href="#">Startseite</a> · Antrag</div>
+  <h1 id="ah">Gewerbeanmeldung beauftragen</h1>
+  <div class="box"><p><b>Privater, kostenpflichtiger Antragsservice, keine Behörde.</b> Servicegebühr ab 49 €, zuzüglich der Gebühr des Amts. Die Anmeldung ist auch direkt beim Gewerbeamt möglich.</p></div>
+  <div class="prog" id="prog" aria-label="Fortschritt"></div>
+  <form id="wiz" novalidate></form>
  </div>
 </section>
-
-<section class="alt">
- <div class="sec">
-  <h2>Wofür möchten Sie anmelden?</h2>
-  <div class="cases">
-   <a href="antrag.html" data-grund="neu" data-erw="haupt"><b>Neugründung</b><span>Sie machen sich hauptberuflich selbständig.</span><i>Antrag starten</i></a>
-   <a href="antrag.html" data-grund="neu" data-erw="neben"><b>Nebengewerbe</b><span>Neben Job, Studium oder Elternzeit.</span><i>Antrag starten</i></a>
-   <a href="antrag.html" data-grund="ueber"><b>Übernahme</b><span>Kauf, Pacht oder Erbe eines bestehenden Betriebs.</span><i>Antrag starten</i></a>
-   <a href="antrag.html" data-grund="umzug"><b>Umzug des Betriebs</b><span>Ihr Betrieb zieht in eine andere Gemeinde.</span><i>Antrag starten</i></a>
-   <a href="antrag.html" data-grund="neu" data-rf="gmbh"><b>GmbH oder UG</b><span>Anmeldung nach Eintragung ins Handelsregister.</span><i>Antrag starten</i></a>
-   <a href="antrag.html" data-grund="form"><b>Rechtsformwechsel</b><span>Zum Beispiel vom Einzelunternehmen zur GmbH.</span><i>Antrag starten</i></a>
-  </div>
- </div>
-</section>
-
-<section class="sec" id="preise">
- <h2>Preise</h2>
- <p>Festpreise inkl. 19 % USt. Die Gebühr des Gewerbeamts zahlen Sie direkt an das Amt. Sie liegt je nach Gemeinde etwa zwischen 15 und 65 €.</p>
- <div class="scroll"><table>
-  <thead><tr><th>Rechtsform</th><th>Servicegebühr</th><th>Enthalten</th></tr></thead>
-  <tbody>
-   <tr><td>Einzelunternehmen</td><td><b>49 €</b></td><td>Vorab-Prüfung, GewA 1, Einreichung, Kopie, Checkliste für danach</td></tr>
-   <tr><td>GbR, OHG, KG</td><td><b>69 €</b></td><td>wie oben, für alle Gesellschafter</td></tr>
-   <tr><td>GmbH, UG</td><td><b>79 €</b></td><td>wie oben, mit Angaben aus dem Handelsregister</td></tr>
-  </tbody>
- </table></div>
-</section>
-
-<section class="alt">
- <div class="sec">
-  <h2>Selbst anmelden oder mit uns?</h2>
-  <p>Sie können Ihr Gewerbe jederzeit selbst beim Gewerbeamt anmelden. Das ist der günstigste Weg. Unser Service lohnt sich, wenn Sie Zeit sparen und Fehler vermeiden wollen.</p>
-  <div class="scroll"><table>
-   <thead><tr><th></th><th>Selbst beim Amt</th><th>Mit uns</th></tr></thead>
-   <tbody>
-    <tr><td>Kosten</td><td>nur Gebühr des Amts</td><td>Gebühr des Amts + ab 49 €</td></tr>
-    <tr><td>Zuständiges Amt finden</td><td class="no">selbst</td><td class="yes">übernehmen wir</td></tr>
-    <tr><td>Prüfung auf Erlaubnispflicht und Freiberuf</td><td class="no">selbst</td><td class="yes">inklusive</td></tr>
-    <tr><td>Tätigkeitsbeschreibung formulieren</td><td class="no">selbst</td><td class="yes">mit Hilfe</td></tr>
-    <tr><td>Checkliste für Finanzamt, Kammer, Versicherung</td><td class="no">selbst recherchieren</td><td class="yes">persönlich für Sie</td></tr>
-   </tbody>
-  </table></div>
- </div>
-</section>
-
-<section class="sec">
- <h2>Gut zu wissen</h2>
- <div class="cases">
-  <a href="gewerbeanmeldung.html#wer"><b>Wer muss anmelden?</b><span>Und wer als Freiberufler nicht.</span><i>Im Ratgeber lesen</i></a>
-  <a href="gewerbeanmeldung.html#erlaubnis"><b>Erlaubnispflichtige Tätigkeiten</b><span>Makler, Versicherung, Gastronomie und mehr.</span><i>Im Ratgeber lesen</i></a>
-  <a href="gewerbeanmeldung.html#fristen"><b>Fristen und Bußgelder</b><span>Bis zu 1.000 € bei fehlender Anzeige.</span><i>Im Ratgeber lesen</i></a>
-  <a href="gewerbeanmeldung.html#danach"><b>Nach der Anmeldung</b><span>Steuerfragebogen, Kleinunternehmer, Berufsgenossenschaft.</span><i>Im Ratgeber lesen</i></a>
- </div>
- <h2 style="margin-top:1.6em">Häufige Fragen</h2>
- <details><summary>Ist das eine Behörde?</summary><p>Nein. gewerbe-anmelden.online ist ein privater Dienstleister und mit keiner Behörde verbunden. Den Gewerbeschein stellt allein das zuständige Gewerbeamt aus.</p></details>
- <details><summary>Wann darf ich mit meinem Gewerbe anfangen?</summary><p>Die Anzeige ist gleichzeitig mit dem Beginn fällig. Für die meisten Tätigkeiten dürfen Sie also sofort starten. Erlaubnispflichtige Tätigkeiten dürfen Sie erst mit der Erlaubnis aufnehmen.</p></details>
- <details><summary>Wie lange dauert es bis zum Gewerbeschein?</summary><p>Das hängt vom Gewerbeamt ab. Bei digitaler Einreichung oft wenige Tage, per Post meist zwei bis drei Wochen.</p></details>
- <details><summary>Was passiert, wenn ich gar kein Gewerbe brauche?</summary><p>Stellt sich das vor der Einreichung heraus, erstatten wir die Servicegebühr vollständig.</p></details>
-</section>
-
-<section class="cta">
- <div class="bar">
-  <h2>Jetzt Gewerbeanmeldung beauftragen</h2>
-  <a class="btn" href="antrag.html">Antrag starten</a>
- </div>
-</section>
-</main>
-
 
 <footer id="kontakt">
  <div class="bar">
   <div><b>gewerbe-anmelden.online</b><br>Privater Antragsservice zur Gewerbeanmeldung. Keine Behörde und mit keiner Behörde verbunden.</div>
-  <div><b>Seiten</b><br><a href="index.html">Startseite</a><br><a href="gewerbeanmeldung.html">Ratgeber Gewerbeanmeldung</a><br><a href="antrag.html">Antrag starten</a></div>
   <div><b>Rechtliches</b><br>Impressum<br>Datenschutzerklärung<br>AGB und Widerrufsbelehrung</div>
   <div><b>Kontakt</b><br>Montag bis Freitag, 9 bis 18 Uhr<br>Antwort per E-Mail innerhalb eines Werktags</div>
  </div>
  <div class="bar small mute" style="padding-top:0">Entwurf. Preise, Impressum und Kontaktdaten sind Platzhalter.</div>
 </footer>
-<script src="start.js"></script>
+
+<script>
+{
+const RF={einzel:['Einzelunternehmen',49],gbr:['GbR, OHG, KG',69],gmbh:['GmbH, UG',79]};
+const STEPS=['Vorab-Prüfung','Art der Anmeldung','Betriebsinhaber','Betriebsstätte','Prüfen und beauftragen'];
+let S={step:0,d:{rf:'einzel',art:'haupt',grund:'neu',erw:'haupt'}};
+try{const x=JSON.parse(localStorage.getItem('meldeklar')||'null');if(x&&x.d)S=x}catch(e){}
+
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rad=(n,v,t,sub)=>`<label class="radio"><input type="radio" name="${n}" id="${n}-${v}" value="${v}" ${S.d[n]===v?'checked':''}><span>${t}${sub?`<i>${sub}</i>`:''}</span></label>`;
+const fld=(id,l,type='text',x='')=>`<label class="f" for="${id}">${l}<input id="${id}" name="${id}" type="${type}" value="${esc(S.d[id])}" ${x}></label>`;
+
+const FREI=/arzt|ärzt|anwalt|anwält|steuerberat|architekt|journalist|übersetz|dolmetsch|künstler|schriftsteller|autor|lehrer|dozent|ingenieur|psychotherap|heilpraktik|physiotherap|hebamme|wirtschaftsprüf/i;
+const ERL=[[/makler|immobilien|darlehen|bauträger/i,'Erlaubnis nach § 34c GewO erforderlich.'],[/versicherung/i,'Erlaubnis nach § 34d GewO erforderlich.'],[/finanzanlage|anlagevermitt|anlageberat/i,'Erlaubnis nach § 34f GewO erforderlich.'],[/bewach|security|sicherheitsdienst|türsteher/i,'Erlaubnis nach § 34a GewO erforderlich.'],[/gaststätte|restaurant|\bbar\b|kneipe|imbiss|alkohol|ausschank/i,'Je nach Bundesland Gaststättenerlaubnis erforderlich.'],[/taxi|personenbeförder|fahrdienst|mietwagen/i,'Genehmigung nach dem Personenbeförderungsgesetz erforderlich.'],[/spielhalle|wettbüro|glücksspiel/i,'Erlaubnispflichtige Tätigkeit.']];
+const HW=/elektro|friseur|dachdeck|install|sanitär|heizung|bäcker|konditor|fleischer|metzger|kfz|zimmer|tischler|schreiner|maurer|augenoptik|zahntechnik|klempner|gerüstbau|fliesen/i;
+function check(t){
+ if(!t||t.trim().length<3)return['',''];
+ if(FREI.test(t))return['warn','Hinweis: Die Tätigkeit könnte ein freier Beruf sein. Dann besteht keine Anzeigepflicht nach § 14 GewO, sondern nur eine Meldung beim Finanzamt.'];
+ const e=ERL.filter(([r])=>r.test(t)).map(x=>x[1]);
+ if(e.length)return['warn','Hinweis: '+e.join(' ')+' Die Gewerbeanzeige ist zusätzlich nötig.'];
+ if(HW.test(t))return['warn','Hinweis: Möglicherweise zulassungspflichtiges Handwerk. Dann ist eine Eintragung in die Handwerksrolle erforderlich.'];
+ return['ok','Nach erster Prüfung ist für diese Tätigkeit eine Gewerbeanzeige ohne zusätzliche Erlaubnis ausreichend.'];
+}
+
+function body(){
+ const d=S.d;
+ if(S.step===0){const[k,m]=check(d.taet);return `<fieldset><legend>Angemeldete Tätigkeit</legend>
+  <p class="small mute" style="margin:0">Beschreiben Sie die Tätigkeit möglichst genau. Die Angabe wird in Feld 15 des GewA 1 übernommen.</p>
+  <label class="f" for="taet">Tätigkeit<textarea id="taet" name="taet" placeholder="z. B. Onlinehandel mit Fahrradzubehör sowie Reparatur von Fahrrädern">${esc(d.taet)}</textarea></label>
+  <div class="hint ${k}" id="hint" aria-live="polite">${m}</div></fieldset>`}
+ if(S.step===1)return `<fieldset><legend>Rechtsform</legend>${rad('rf','einzel','Einzelunternehmen')}${rad('rf','gbr','GbR, OHG oder KG','mehrere Gesellschafter')}${rad('rf','gmbh','GmbH oder UG','im Handelsregister eingetragen')}</fieldset>
+  <fieldset><legend>Die Anmeldung wird erstattet für</legend>${rad('art','haupt','eine Hauptniederlassung')}${rad('art','zweig','eine Zweigniederlassung')}${rad('art','unselb','eine unselbständige Zweigstelle')}</fieldset>
+  <fieldset><legend>Grund der Anmeldung</legend>${rad('grund','neu','Neuerrichtung')}${rad('grund','ueber','Übernahme','Kauf, Pacht oder Erbfolge')}${rad('grund','umzug','Zuzug aus einem anderen Meldebezirk')}${rad('grund','form','Wechsel der Rechtsform')}</fieldset>
+  <fieldset><legend>Art des Betriebs</legend>${rad('erw','haupt','Haupterwerb')}${rad('erw','neben','Nebenerwerb')}</fieldset>`;
+ if(S.step===2)return `<fieldset><legend>Angaben zur Person</legend><p class="small mute" style="margin:0">Bitte wie im Ausweisdokument angeben.</p>
+  <div class="g2">${fld('vn','Vorname','text','autocomplete="given-name"')}${fld('nn','Familienname','text','autocomplete="family-name"')}${fld('geb','Geburtsdatum','date','autocomplete="bday"')}${fld('gebort','Geburtsort')}${fld('nat','Staatsangehörigkeit','text','placeholder="deutsch"')}${fld('tel','Telefon','tel','autocomplete="tel"')}</div>
+  ${fld('wohn','Wohnanschrift','text','autocomplete="street-address" placeholder="Straße, Hausnummer, PLZ, Ort"')}
+  ${fld('mail','E-Mail-Adresse','email','autocomplete="email"')}
+  ${d.rf==='gmbh'?fld('hr','Registergericht und Nummer','text','placeholder="Amtsgericht …, HRB …"'):''}</fieldset>`;
+ if(S.step===3)return `<fieldset><legend>Angaben zur Betriebsstätte</legend>
+  ${fld('fname','Geschäftsbezeichnung (falls vorhanden)')}
+  ${fld('badr','Anschrift der Betriebsstätte','text','placeholder="Straße, Hausnummer, PLZ, Ort"')}
+  <p class="small mute" style="margin:6px 0 0">Aus dieser Anschrift wird das zuständige Gewerbeamt ermittelt.</p>
+  <div class="g2">${fld('start','Beginn der Tätigkeit','date')}<label class="f" for="mit">Anzahl Beschäftigte<select id="mit" name="mit">${['keine','1 bis 5','6 bis 20','mehr als 20'].map(v=>`<option ${d.mit===v?'selected':''}>${v}</option>`).join('')}</select></label></div></fieldset>`;
+ const gb=RF[d.rf][1];
+ const rows=[['Tätigkeit',d.taet],['Rechtsform',RF[d.rf][0]],['Grund',{neu:'Neuerrichtung',ueber:'Übernahme',umzug:'Zuzug',form:'Wechsel der Rechtsform'}[d.grund]],['Inhaber',[d.vn,d.nn].filter(Boolean).join(' ')],['Wohnanschrift',d.wohn],['Betriebsstätte',d.badr],['Beginn',d.start?new Date(d.start+'T12:00').toLocaleDateString('de-DE'):'']];
+ const miss=rows.filter(r=>!r[1]).map(r=>r[0]);
+ return `<fieldset><legend>Zusammenfassung</legend><table>${rows.map(([a,b])=>`<tr><th scope="row" style="width:35%">${a}</th><td>${b?esc(b):'<span style="color:var(--warn)">fehlt</span>'}</td></tr>`).join('')}</table>
+  ${miss.length?`<div class="hint warn">Bitte ergänzen: ${miss.join(', ')}.</div>`:''}</fieldset>
+  <fieldset><legend>Kosten</legend><table><tr><td>Servicegebühr gewerbe-anmelden.online (inkl. 19 % USt.)</td><td><b>${gb},00 €</b></td></tr><tr><td>Gebühr des Gewerbeamts, wird vom Amt gesondert erhoben</td><td>ca. 15–65 €</td></tr></table>
+  <label class="consent" for="ok1"><input type="checkbox" id="ok1" name="ok1" ${d.ok1?'checked':''}><span>Mir ist bekannt, dass gewerbe-anmelden.online ein privater Dienstleister und keine Behörde ist und dass ich mein Gewerbe auch selbst ohne Servicegebühr beim Gewerbeamt anmelden kann.</span></label>
+  <p class="small mute">Entwurf: Bezahlung und Einreichung sind in dieser Vorschau noch nicht angeschlossen.</p></fieldset>`;
+}
+
+function render(){
+ const last=S.step===STEPS.length-1;
+ document.getElementById('prog').innerHTML=STEPS.map((s,i)=>`<span class="${i===S.step?'on':i<S.step?'done':''}"><b>Schritt ${i+1}</b>${s}</span>`).join('');
+ document.getElementById('wiz').innerHTML=body()+`<div class="acts">${S.step?`<button type="button" class="btn sec" data-go="${S.step-1}">Zurück</button>`:'<span class="small mute">Ihre Eingaben bleiben in diesem Browser gespeichert.</span>'}<button type="${last?'submit':'button'}" class="btn" ${last?'':`data-go="${S.step+1}"`}>${last?'Zahlungspflichtig beauftragen':'Weiter'}</button></div><p class="small" id="msg" aria-live="polite"></p>`;
+}
+function save(){try{localStorage.setItem('meldeklar',JSON.stringify(S))}catch(e){}window.claude?.hot?.snapshot?.(()=>S)}
+function route(){document.body.classList.toggle('form',location.hash==='#antrag');if(location.hash==='#antrag')scrollTo(0,0)}
+
+const W=document.getElementById('wiz');
+W.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(!g)return;S.step=+g.dataset.go;save();render();document.getElementById('ah').scrollIntoView()});
+W.addEventListener('input',e=>{const t=e.target;if(!t.name)return;S.d[t.name]=t.type==='checkbox'?t.checked:t.value;save();
+ if(t.name==='taet'){const[k,m]=check(t.value),h=document.getElementById('hint');h.className='hint '+k;h.textContent=m}});
+W.addEventListener('change',e=>{if(e.target.type==='radio'){S.d[e.target.name]=e.target.value;save()}});
+W.addEventListener('submit',e=>{e.preventDefault();const m=document.getElementById('msg');m.textContent=S.d.ok1?'In der fertigen Seite folgt hier die Bezahlung. In diesem Entwurf wird nichts gesendet.':'Bitte bestätigen Sie zuerst den Hinweis oben.'});
+addEventListener('hashchange',route);
+
+const start=d=>{if(d&&d.d)S=d;render();route()};
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
+}
+</script>
 </body>
 </html>
