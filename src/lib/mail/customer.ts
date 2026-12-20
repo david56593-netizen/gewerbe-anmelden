@@ -87,7 +87,7 @@ export const ERINNERUNGEN = [
 export type ErinnerungKind = (typeof ERINNERUNGEN)[number]["kind"];
 
 /* ------------------------------------------------------------------ */
-/* 1. Bestellbestätigung (direkt nach „Zahlungspflichtig beauftragen“) */
+/* 1. Bestellbestätigung (direkt nach „Kostenpflichtig bestellen“) */
 /* ------------------------------------------------------------------ */
 
 export function bestellbestaetigung(o: MailOrder): RenderedMail {

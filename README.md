@@ -7,7 +7,7 @@ Aufbau nach dem Vorbild des Grundbuchportals (Next.js, Neon/Postgres, Drizzle, L
 
 - **Website und Antrag:** `index.html`, `gewa1.js`, `gewa1.pdf` im Hauptordner. Diese Dateien bleiben unverändert
   und werden beim Bauen von `scripts/copy-static.mjs` nach `public/` kopiert. `/` zeigt `index.html`.
-- **Bestellung:** Klick auf „Zahlungspflichtig beauftragen“ → `POST /api/auftrag` legt den Auftrag an (Bestellung ist
+- **Bestellung:** Klick auf „Kostenpflichtig bestellen“ → `POST /api/auftrag` legt den Auftrag an (Bestellung ist
   ausgelöst) → Weiterleitung auf die **Zahlungsseite** `/auftrag/<token>/bezahlen` → `/bestellung/danke`.
 - **Zahlung** wie beim Grundbuchportal: Kreditkarte, PayPal, SEPA-Lastschrift über Stripe Checkout, dazu Überweisung
   (nur wenn `BANK_IBAN` gesetzt ist). Stripe meldet Zahlungen an `/api/stripe/webhook`; Überweisungen bestätigt ihr in

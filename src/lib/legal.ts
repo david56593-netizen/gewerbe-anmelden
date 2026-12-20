@@ -132,7 +132,7 @@ export function agb(): Section[] {
     {
       title: "§ 4 Vertragsschluss",
       paragraphs: [
-        "Die Darstellung unserer Leistung auf der Website ist kein verbindliches Angebot. Mit dem Klick auf „Zahlungspflichtig beauftragen“ geben Sie ein verbindliches Angebot zum Abschluss eines Vertrags ab. Vor dem Absenden können Sie Ihre Angaben in der Zusammenfassung prüfen und jederzeit korrigieren.",
+        "Die Darstellung unserer Leistung auf der Website ist kein verbindliches Angebot. Mit dem Klick auf „Kostenpflichtig bestellen“ geben Sie ein verbindliches Angebot zum Abschluss eines Vertrags ab. Vor dem Absenden können Sie Ihre Angaben in der Zusammenfassung prüfen und jederzeit korrigieren.",
         "Der Vertrag kommt zustande, wenn wir Ihren Auftrag per E-Mail bestätigen (Bestellbestätigung). Die Bestellbestätigung enthält die wesentlichen Angaben zum Auftrag, Ihre Erklärung zum sofortigen Beginn, die Widerrufsbelehrung und den Hinweis auf diese AGB.",
         "Vertragssprache ist Deutsch. Wir speichern den Vertragstext (Ihre Angaben und die Gewerbeanzeige) für die Dauer der Bearbeitung. Diese AGB können Sie jederzeit auf dieser Seite abrufen und ausdrucken.",
       ],
