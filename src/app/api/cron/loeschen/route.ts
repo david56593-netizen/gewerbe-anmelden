@@ -1,7 +1,7 @@
-import { createHash, timingSafeEqual } from "node:crypto";
 import { and, inArray, isNotNull, lt, sql } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { CLOSED } from "@/lib/admin/data";
+import { cronAuthorized as authorized } from "@/lib/cron/auth";
 
 /**
  * Täglicher Lösch-Job (vercel.json → crons). Löscht nach Abschluss, Ablehnung oder Storno:
@@ -15,13 +15,6 @@ const days = (v: string | undefined, def: number) => {
 };
 const ago = (d: number) => new Date(Date.now() - d * 86400_000);
 
-function authorized(req: Request) {
-  const secret = process.env.CRON_SECRET;
-  if (!secret) return false;
-  const given = createHash("sha256").update(req.headers.get("authorization") ?? "").digest();
-  const expected = createHash("sha256").update(`Bearer ${secret}`).digest();
-  return timingSafeEqual(given, expected);
-}
 
 export async function GET(req: Request) {
   if (!authorized(req)) return new Response("Nicht erlaubt", { status: 401 });

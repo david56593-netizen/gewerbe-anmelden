@@ -1,6 +1,8 @@
 import { createHash, randomBytes } from "node:crypto";
 import { and, count, eq, gt, sql } from "drizzle-orm";
+import { after } from "next/server";
 import { db, schema } from "@/db";
+import { sendOrderConfirmation } from "@/lib/order-mail";
 import { LEGAL_FORMS, antragSchema, fmtDmy } from "@/lib/order-input";
 import { encrypt } from "@/lib/storage";
 
@@ -100,6 +102,7 @@ export async function POST(req: Request) {
         priceCents: LEGAL_FORMS[d.rf].price * 100,
         consentAt: new Date(),
         accessTokenHash: sha256(token),
+        accessTokenEnc: encrypt(Buffer.from(token)),
         ipHash,
       })
       .returning({ id: schema.orders.id });
@@ -120,5 +123,7 @@ export async function POST(req: Request) {
     return o;
   });
 
+  // Bestellbestätigung mit Zahlungslink nach der Antwort verschicken, damit der Kunde nicht wartet.
+  after(() => sendOrderConfirmation(order.id).catch((err) => console.error("Bestellbestätigung", err)));
   return Response.json({ ok: true, auftrag: order.orderNumber, token, weiter: `/auftrag/${token}/bezahlen` });
 }

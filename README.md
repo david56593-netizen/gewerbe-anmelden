@@ -15,6 +15,10 @@ Aufbau nach dem Vorbild des Grundbuchportals (Next.js, Neon/Postgres, Drizzle, L
 - **Verwaltung:** `src/app/admin` – Dashboard, Auftragsliste mit Suche und Status, Auftragsseite mit allen Angaben,
   ausgefülltem GewA 1 als PDF, Ausweis und Unterschrift, Einreichen beim Gewerbeamt (E-Mail, Fax oder Post),
   Status, Zahlung, Notiz und Verlauf. Einstellungen zeigen, welche Dienste konfiguriert sind.
+- **Kunden-Mails** (wie beim Grundbuchportal, SMTP über nodemailer, Texte in `src/lib/mail/customer.ts`, Vorschau unter
+  `/admin/mail-vorlagen`): Bestellbestätigung mit Zahlungslink direkt nach der Bestellung, „Zahlung erhalten“,
+  „beim Gewerbeamt eingereicht“ (beim Einreichen in der Verwaltung), Zahlungserinnerungen an Tag 2 und Tag 5
+  (täglicher Job `/api/cron/erinnerungen`). Jede Mail steht im Auftragsverlauf. Ohne SMTP-Werte Testmodus.
 - **Datenbank:** `src/db/schema.ts`, Migrationen in `drizzle/`. Laufen beim Deployment automatisch (`vercel-build`).
 
 Auftragsstatus: `eingegangen` → `bezahlt` → `eingereicht` (beim Gewerbeamt) → `bestaetigt` (Gewerbeschein da)
@@ -64,7 +68,7 @@ npm run dev                  # http://localhost:3000, Verwaltung unter /admin
 1. In den Projekteinstellungen das Framework auf **Next.js** stellen (bisher „Other“), falls `vercel.json` das nicht übernimmt.
 2. Unter *Storage* eine Neon-Datenbank in **Frankfurt** mit Custom Prefix `DATABASE` verbinden.
 3. Variablen aus `.env.example` setzen: `UPLOAD_ENCRYPTION_KEY`, `CRON_SECRET`, `ADMIN_SETUP_TOKEN`,
-   `NEXT_PUBLIC_SITE_URL`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, für Überweisung `BANK_INHABER`, `BANK_IBAN`, `BANK_BIC`.
+   `NEXT_PUBLIC_SITE_URL`, SMTP-Zugang (`SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM`), `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, für Überweisung `BANK_INHABER`, `BANK_IBAN`, `BANK_BIC`.
    In Stripe den Webhook `https://<domain>/api/stripe/webhook` mit `checkout.session.completed`,
    `checkout.session.async_payment_succeeded` und `checkout.session.async_payment_failed` anlegen; PayPal und SEPA im Dashboard aktivieren.
 4. Deployen, `/admin/einrichten` öffnen, Zugang mit dem Einrichtungs-Code anlegen und QR-Code scannen.
@@ -73,5 +77,6 @@ npm run dev                  # http://localhost:3000, Verwaltung unter /admin
 ## Noch offen
 
 - Antrag an `POST /api/auftrag` anschließen (Absenden in `index.html`).
-- E-Mails an Kunden (Bestellbestätigung mit Zahlungslink, Zahlungserinnerung) und Rechnungen, wie beim Grundbuchportal.
+- Rechnungen als PDF, wie beim Grundbuchportal.
+- Rechtstexte (Impressum, Datenschutz, AGB, Widerrufsbelehrung). Die Bestellbestätigung verweist bisher auf den Abschnitt Kontakt der Startseite.
 - Verzeichnis der Gewerbeämter mit E-Mail und Fax, danach automatischer Versand.

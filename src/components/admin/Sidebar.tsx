@@ -52,6 +52,7 @@ function sections(c: Counts | null): { title: string; items: Item[] }[] {
       title: "System",
       items: [
         { href: "/admin/einstellungen", label: "Einstellungen", icon: "settings" },
+        { href: "/admin/mail-vorlagen", label: "E-Mail-Vorlagen", icon: "send" },
         { href: "/", label: "Zur Webseite", icon: "globe" },
       ],
     },

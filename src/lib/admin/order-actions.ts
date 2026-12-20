@@ -6,6 +6,7 @@ import { db, schema } from "@/db";
 import type { OrderStatus } from "@/db/schema";
 import { CHANNEL_LABEL, CLOSED, isStatus, statusInfo } from "./data";
 import { markPaid } from "@/lib/orders";
+import { sendSubmitted } from "@/lib/order-mail";
 import { requireAdmin } from "./session";
 
 export type ActionState = { ok?: string; error?: string } | undefined;
@@ -50,6 +51,8 @@ export async function markSubmitted(_prev: ActionState, form: FormData): Promise
     .set({ status: "eingereicht", authorityName: authority, submissionChannel: channel, submittedAt: new Date(), closedAt: null, updatedAt: new Date() })
     .where(eq(schema.orders.id, id));
   await log(id, "eingereicht", `Eingereicht bei ${authority} per ${CHANNEL_LABEL[channel]}${comment ? ` – ${comment}` : ""}`, admin.email);
+  // Kunde bekommt einmal Bescheid (bei späteren Korrekturen von Amt oder Weg nicht noch einmal).
+  if (form.get("notify") === "on") await sendSubmitted(id).catch((err) => console.error("Mail eingereicht", err));
   revalidatePath(`/admin/auftrag/${id}`);
   return { ok: "Als eingereicht gespeichert." };
 }

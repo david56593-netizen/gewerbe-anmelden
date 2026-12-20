@@ -61,6 +61,9 @@ export function SubmittedForm({ id, authority, channel }: { id: string; authorit
         <label className="label" htmlFor="scomment">Kommentar (optional)</label>
         <input id="scomment" name="comment" className="input" maxLength={2000} />
       </div>
+      <label className="flex items-center gap-2 text-sm">
+        <input type="checkbox" name="notify" defaultChecked={!authority} /> Kunden per E-Mail informieren (nur beim ersten Mal)
+      </label>
       <button className="btn-primary !py-2" disabled={pending}>{pending ? "Speichert …" : "Als eingereicht speichern"}</button>
       <Feedback state={state} />
     </form>

@@ -15,6 +15,13 @@
       "when": 1797762706603,
       "tag": "0001_zahlungen",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797763081172,
+      "tag": "0002_kundenlink",
+      "breakpoints": true
     }
   ]
 }

@@ -69,6 +69,8 @@ export const orders = pgTable(
     consentAt: timestamp("consent_at", { withTimezone: true }).notNull(),
     /** Geheimer Link für den Kunden (Zahlung, Nachreichen). Nur als SHA-256 gespeichert. */
     accessTokenHash: text("access_token_hash").notNull(),
+    /** Derselbe Link verschlüsselt, damit Erinnerungs-Mails den Zahlungslink enthalten können. */
+    accessTokenEnc: bytea("access_token_enc"),
     /** SHA-256 der IP (gegen Massenanfragen), nicht die IP selbst. */
     ipHash: text("ip_hash"),
 
