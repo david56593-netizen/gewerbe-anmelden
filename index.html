@@ -663,6 +663,7 @@ W.addEventListener('submit',async e=>{
    return;
   }
   try{localStorage.removeItem(KEY);sessionStorage.setItem('gewa-auftrag',JSON.stringify({auftrag:j.auftrag,token:j.token}))}catch(x){}
+  if(typeof j.weiter==='string'&&/^\/(?!\/)/.test(j.weiter)){location.href=j.weiter;return}
   done(j.auftrag);
  }catch(x){
   sending=false;
