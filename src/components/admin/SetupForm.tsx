@@ -19,36 +19,9 @@ export default function SetupForm() {
     );
   }
 
-  if (state.step === "code") {
-    return (
-      <form action={action} className="card space-y-4">
-        <input type="hidden" name="token" value={state.token} />
-        <p className="font-semibold">Schritt 2: Bestätigungs-App verbinden</p>
-        <p className="text-sm text-slate-600">
-          Öffnen Sie die App, wählen Sie „Konto hinzufügen“ und scannen Sie diesen Code. Geben Sie dann den 6-stelligen Code ein,
-          den die App anzeigt.
-        </p>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={state.qr} alt="QR-Code für die Bestätigungs-App" width={220} height={220} className="mx-auto" />
-        <p className="text-center text-xs text-slate-500">
-          Scannen nicht möglich? Schlüssel von Hand eingeben:
-          <br />
-          <code className="select-all break-all text-sm text-slate-800">{state.secret.replace(/(.{4})/g, "$1 ").trim()}</code>
-        </p>
-        <div>
-          <label className="label" htmlFor="code">Code aus der App</label>
-          <input id="code" name="code" inputMode="numeric" autoComplete="one-time-code" maxLength={7} required className="input tracking-widest" />
-        </div>
-        {state.error && <p className="rounded-sm bg-red-50 p-3 text-sm text-red-800">{state.error}</p>}
-        <button className="btn-primary w-full" disabled={pending}>{pending ? "Wird geprüft …" : "Zugang anlegen"}</button>
-      </form>
-    );
-  }
-
   return (
     <form action={action} className="card space-y-4">
-      <p className="font-semibold">Schritt 1: Zugangsdaten</p>
-      <div>
+            <div>
         <label className="label" htmlFor="token">Einrichtungs-Code</label>
         <input id="token" name="token" type="password" required className="input" autoComplete="off" />
       </div>
@@ -69,7 +42,7 @@ export default function SetupForm() {
         <input id="password2" name="password2" type="password" minLength={12} required className="input" autoComplete="new-password" />
       </div>
       {state.error && <p className="rounded-sm bg-red-50 p-3 text-sm text-red-800">{state.error}</p>}
-      <button className="btn-primary w-full" disabled={pending}>{pending ? "Bitte warten …" : "Weiter"}</button>
+      <button className="btn-primary w-full" disabled={pending}>{pending ? "Bitte warten …" : "Zugang anlegen"}</button>
     </form>
   );
 }

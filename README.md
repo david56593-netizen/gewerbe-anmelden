@@ -1,7 +1,7 @@
 # gewerbe-anmelden.online
 
 Privater Antragsservice zur Gewerbeanmeldung (GewA 1) mit Verwaltung unter `/admin`.
-Aufbau nach dem Vorbild des Grundbuchportals (Next.js, Neon/Postgres, Drizzle, Login mit 2FA).
+Aufbau nach dem Vorbild des Grundbuchportals (Next.js, Neon/Postgres, Drizzle, Login mit E-Mail und Passwort).
 
 ## Aufbau
 
@@ -40,8 +40,8 @@ Die Pflichtfelder prüft der Server noch einmal (`src/lib/order-input.ts`). Der 
 
 ## Datenschutz
 
-- Anmeldung für `/admin` ist **immer Pflicht**: E-Mail, Passwort (mind. 12 Zeichen, scrypt) und 6-stelliger Code aus
-  einer Authenticator-App. Sperre nach 5 Fehlversuchen je E-Mail bzw. 20 je IP für 15 Minuten. Sitzung höchstens 12 h,
+- Anmeldung für `/admin` ist **immer Pflicht**: E-Mail und Passwort (mind. 12 Zeichen, scrypt), auf Wunsch
+  ohne Bestätigungs-App. Sperre nach 5 Fehlversuchen je E-Mail bzw. 20 je IP für 15 Minuten. Sitzung höchstens 12 h,
   2 h ohne Aktivität. Anders als beim Grundbuchportal gibt es keinen Schalter, um den Login abzuschalten.
 - Antragsdaten (JSON), Ausweis und Unterschrift sind mit AES-256-GCM verschlüsselt (`UPLOAD_ENCRYPTION_KEY`).
   Unverschlüsselt liegen nur Name, E-Mail, Telefon, Rechtsform, Ort und Tätigkeit für Liste und Suche.
@@ -72,7 +72,7 @@ npm run dev                  # http://localhost:3000, Verwaltung unter /admin
    `NEXT_PUBLIC_SITE_URL`, SMTP-Zugang (`SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM`), `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, für Überweisung `BANK_INHABER`, `BANK_IBAN`, `BANK_BIC`.
    In Stripe den Webhook `https://<domain>/api/stripe/webhook` mit `checkout.session.completed`,
    `checkout.session.async_payment_succeeded` und `checkout.session.async_payment_failed` anlegen; PayPal und SEPA im Dashboard aktivieren.
-4. Deployen, `/admin/einrichten` öffnen, Zugang mit dem Einrichtungs-Code anlegen und QR-Code scannen.
+4. Deployen, `/admin/einrichten` öffnen, Zugang mit dem Einrichtungs-Code anlegen.
 5. `ADMIN_SETUP_TOKEN` löschen und neu deployen.
 
 ## Noch offen

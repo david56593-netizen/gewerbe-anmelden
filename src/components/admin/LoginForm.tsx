@@ -15,20 +15,6 @@ export default function LoginForm() {
         <label className="label" htmlFor="password">Passwort</label>
         <input id="password" name="password" type="password" autoComplete="current-password" required className="input" />
       </div>
-      <div>
-        <label className="label" htmlFor="code">Code aus der Bestätigungs-App</label>
-        <input
-          id="code"
-          name="code"
-          inputMode="numeric"
-          autoComplete="one-time-code"
-          pattern="[0-9 ]{6,7}"
-          maxLength={7}
-          required
-          placeholder="123456"
-          className="input tracking-widest"
-        />
-      </div>
       {state?.error && <p className="rounded-sm bg-red-50 p-3 text-sm text-red-800">{state.error}</p>}
       <button className="btn-primary w-full" disabled={pending}>
         {pending ? "Wird geprüft …" : "Anmelden"}
