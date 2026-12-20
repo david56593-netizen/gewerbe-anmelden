@@ -38,6 +38,7 @@ function sections(c: Counts | null): { title: string; items: Item[] }[] {
       items: [
         { href: "/admin", label: "Dashboard", icon: "dashboard" },
         { href: "/admin/auftraege", label: "Alle Aufträge", icon: "list" },
+        { href: "/admin/gewerbeaemter", label: "Gewerbeämter", icon: "building" },
       ],
     },
     {
