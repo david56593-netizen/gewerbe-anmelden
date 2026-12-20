@@ -30,7 +30,10 @@ async function Settings() {
     ["Verschlüsselung", keyOk(), "UPLOAD_ENCRYPTION_KEY (32 Byte, base64)"],
     ["Lösch-Job", !!process.env.CRON_SECRET, "CRON_SECRET"],
     ["Einrichtungsseite abgeschaltet", !process.env.ADMIN_SETUP_TOKEN, "ADMIN_SETUP_TOKEN nach dem Anlegen der Zugänge löschen"],
-    ["Zahlung (Stripe)", false, "kommt im nächsten Schritt"],
+    ["Zahlung (Stripe)", !!process.env.STRIPE_SECRET_KEY, "STRIPE_SECRET_KEY – ohne Schlüssel springt die Zahlungsseite im Testmodus direkt weiter"],
+    ["Stripe-Webhook", !!process.env.STRIPE_WEBHOOK_SECRET, "STRIPE_WEBHOOK_SECRET, Endpoint /api/stripe/webhook"],
+    ["Überweisung", !!process.env.BANK_IBAN, "BANK_INHABER, BANK_IBAN, BANK_BIC – ohne IBAN wird Überweisung nicht angeboten"],
+    ["Öffentliche Adresse", !!process.env.NEXT_PUBLIC_SITE_URL, "NEXT_PUBLIC_SITE_URL für die Rücksprung-Links von Stripe"],
     ["E-Mails an Kunden", false, "kommt im nächsten Schritt"],
   ];
   return (

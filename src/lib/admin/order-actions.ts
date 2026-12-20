@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { db, schema } from "@/db";
 import type { OrderStatus } from "@/db/schema";
 import { CHANNEL_LABEL, CLOSED, isStatus, statusInfo } from "./data";
+import { markPaid } from "@/lib/orders";
 import { requireAdmin } from "./session";
 
 export type ActionState = { ok?: string; error?: string } | undefined;
@@ -58,8 +59,11 @@ export async function confirmPayment(_prev: ActionState, form: FormData): Promis
   const admin = await requireAdmin();
   const id = text(form.get("id"), 40);
   if (!uuidOk(id)) return { error: "Ungültige Eingabe." };
-  await db.update(schema.orders).set({ paidAt: new Date(), updatedAt: new Date() }).where(eq(schema.orders.id, id));
-  await log(id, "bezahlt", "Zahlung von Hand bestätigt", admin.email);
+  await db
+    .update(schema.payments)
+    .set({ status: "bezahlt", paidAt: new Date() })
+    .where(and(eq(schema.payments.orderId, id), eq(schema.payments.status, "offen"), eq(schema.payments.provider, "ueberweisung")));
+  await markPaid(id, "Zahlung von Hand bestätigt", admin.email);
   revalidatePath(`/admin/auftrag/${id}`);
   return { ok: "Zahlung bestätigt." };
 }

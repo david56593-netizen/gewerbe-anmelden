@@ -25,6 +25,9 @@ const TODO: OrderStatus[] = ["eingegangen", "bezahlt", "rueckfrage"];
 
 export const CHANNEL_LABEL: Record<string, string> = { email: "E-Mail", fax: "Fax", post: "Post" };
 
+export const PAYMENT_LABEL: Record<string, string> = { karte: "Kreditkarte", paypal: "PayPal", sepa: "Lastschrift", ueberweisung: "Überweisung" };
+export const PAYMENT_STATUS: Record<string, string> = { offen: "offen", bezahlt: "bezahlt", fehlgeschlagen: "fehlgeschlagen" };
+
 export const PAGE_SIZE = 50;
 
 export async function dashboardCounts() {
@@ -105,7 +108,7 @@ export async function orderDetail(id: string) {
   if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
   const [order] = await db.select().from(schema.orders).where(eq(schema.orders.id, id));
   if (!order) return null;
-  const [uploads, events] = await Promise.all([
+  const [uploads, events, payments] = await Promise.all([
     db
       .select({
         id: schema.uploads.id,
@@ -118,8 +121,9 @@ export async function orderDetail(id: string) {
       .from(schema.uploads)
       .where(eq(schema.uploads.orderId, id)),
     db.select().from(schema.orderEvents).where(eq(schema.orderEvents.orderId, id)).orderBy(desc(schema.orderEvents.createdAt)),
+    db.select().from(schema.payments).where(eq(schema.payments.orderId, id)).orderBy(desc(schema.payments.createdAt)),
   ]);
-  return { order, uploads, events };
+  return { order, uploads, events, payments };
 }
 
 /** Entschlüsselte Antragsdaten oder null, wenn sie nach Ablauf der Frist gelöscht wurden. */

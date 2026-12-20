@@ -9,7 +9,8 @@ import { encrypt } from "@/lib/storage";
  *   antrag        JSON der Antragsdaten (S.d)
  *   unterschrift  PNG als data:-URL (Pflicht)
  *   ausweis       Datei, optional (PDF, JPG oder PNG, höchstens 4 MB – Vercel nimmt nur 4,5 MB pro Anfrage an)
- * Antwort: { ok: true, auftrag: "GA-2026-00001", token } oder { ok: false, fehler, felder? }
+ * Antwort: { ok: true, auftrag: "GA-2026-00001", token, weiter: "/auftrag/<token>/bezahlen" } oder { ok: false, fehler, felder? }
+ * Mit dem Absenden ist die Bestellung ausgelöst. Danach leitet der Antrag auf `weiter` (Zahlungsseite) um.
  */
 const MAX_ID_BYTES = 4 * 1024 * 1024;
 const MAX_SIG_BYTES = 400 * 1024;
@@ -119,5 +120,5 @@ export async function POST(req: Request) {
     return o;
   });
 
-  return Response.json({ ok: true, auftrag: order.orderNumber, token });
+  return Response.json({ ok: true, auftrag: order.orderNumber, token, weiter: `/auftrag/${token}/bezahlen` });
 }
