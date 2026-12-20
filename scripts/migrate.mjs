@@ -6,4 +6,6 @@ if (!process.env.DATABASE_URL && !process.env.DATABASE_URL_UNPOOLED) {
   console.warn("⚠ Keine DATABASE_URL gesetzt: Migrationen übersprungen. Die Verwaltung funktioniert erst mit verbundener Datenbank.");
 } else {
   execSync("npx drizzle-kit migrate", { stdio: "inherit" });
+  // Verzeichnis der Gewerbeämter einspielen, sobald ein neuer Datenstand im Repo liegt.
+  execSync("node scripts/seed-gewerbeaemter.mjs", { stdio: "inherit" });
 }

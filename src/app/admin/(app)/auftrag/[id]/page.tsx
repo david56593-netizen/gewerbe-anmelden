@@ -5,7 +5,9 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { ConfirmPaymentButton, DeleteIdButton, NoteForm, StatusForm, SubmittedForm } from "@/components/admin/OrderForms";
 import { Panel, fmtDateTime } from "@/components/admin/ui";
+import { GewerbeamtCard } from "@/components/admin/GewerbeamtCard";
 import { CHANNEL_LABEL, STATUS, antragOf, formatEuro, logView, orderDetail, statusInfo } from "@/lib/admin/data";
+import { findGewerbeamt } from "@/lib/admin/gewerbeamt";
 import { requireAdmin } from "@/lib/admin/session";
 import { KIND_LABEL, LEGAL_FORMS, REASON_LABEL, fmtDmy, type Antrag } from "@/lib/order-input";
 
@@ -60,6 +62,8 @@ async function Detail({ params }: PageProps<"/admin/auftrag/[id]">) {
   const st = statusInfo(o.status);
   const firma = o.legalForm !== "einzel";
   const ausweis = uploads.find((u) => u.kind === "ausweis" && !u.deletedAt);
+  const treffer = await findGewerbeamt(o.businessPostalCode, o.businessCity).catch(() => null);
+  const vorschlag = treffer?.kandidaten[0]?.aemter.find((a) => a.rang === 1);
 
   return (
     <div className="space-y-5">
@@ -177,13 +181,38 @@ async function Detail({ params }: PageProps<"/admin/auftrag/[id]">) {
         </div>
 
         <div className="space-y-5">
+          <Panel
+            title="Zuständiges Gewerbeamt"
+            action={<Link href={`/admin/gewerbeaemter?plz=${encodeURIComponent(o.businessPostalCode)}&ort=${encodeURIComponent(o.businessCity)}`} className="text-sm text-brand-500 underline">Alle Treffer</Link>}
+          >
+            {!treffer || !treffer.kandidaten.length ? (
+              <p className="text-sm text-slate-600">Für {o.businessPostalCode} {o.businessCity} ist im Verzeichnis nichts hinterlegt.</p>
+            ) : (
+              <div className="space-y-3">
+                <p className="text-xs text-slate-500">
+                  {o.businessPostalCode} {o.businessCity} → {treffer.kandidaten[0].gemeinde}
+                  {treffer.kandidaten[0].bezirk ? `, Bezirk ${treffer.kandidaten[0].bezirk}` : ""}
+                  {treffer.sicherheit === "eindeutig" ? "" : treffer.sicherheit === "wahrscheinlich" ? " (wahrscheinlich, PLZ ist geteilt)" : " (nicht eindeutig, bitte prüfen)"}
+                </p>
+                {vorschlag ? (
+                  <GewerbeamtCard a={vorschlag} herkunft={vorschlag.herkunft} />
+                ) : (
+                  <p className="text-sm text-slate-600">Bitte über „Alle Treffer“ den Bezirk bzw. die Gemeinde wählen.</p>
+                )}
+              </div>
+            )}
+          </Panel>
           <Panel title="Beim Gewerbeamt einreichen">
             {o.submittedAt && (
               <p className="mb-3 rounded-sm bg-indigo-50 p-3 text-sm text-indigo-900">
                 Eingereicht am {fmtDateTime(o.submittedAt)} bei {o.authorityName} per {CHANNEL_LABEL[o.submissionChannel ?? ""] ?? o.submissionChannel}.
               </p>
             )}
-            <SubmittedForm id={o.id} authority={o.authorityName ?? ""} channel={o.submissionChannel ?? ""} />
+            <SubmittedForm
+              id={o.id}
+              authority={o.authorityName ?? (vorschlag ? [vorschlag.name, vorschlag.traeger && !vorschlag.name.includes(vorschlag.traeger.split(",")[0]) ? vorschlag.traeger : null].filter(Boolean).join(", ") : "")}
+              channel={o.submissionChannel ?? (vorschlag && vorschlag.kanal !== "unbekannt" ? vorschlag.kanal : "")}
+            />
           </Panel>
           <Panel title="Status">
             <StatusForm id={o.id} status={o.status} options={STATUS} />

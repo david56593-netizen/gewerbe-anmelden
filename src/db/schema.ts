@@ -1,9 +1,11 @@
 import {
   boolean,
   customType,
+  date,
   index,
   integer,
   pgEnum,
+  primaryKey,
   pgTable,
   serial,
   text,
@@ -178,6 +180,114 @@ export const adminLoginAttempts = pgTable(
   },
   (t) => [index("admin_login_attempts_idx").on(t.createdAt)],
 );
+
+/* ------------------------------------------------------------------ */
+/* Verzeichnis der Gewerbeämter                                        */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Alle Gemeinden laut Destatis-Gemeindeverzeichnis (GV100AD).
+ * Zuständig für die Gewerbeanzeige ist die Gemeinde der Betriebsstätte (§ 14 GewO),
+ * in vielen Ländern erledigt das ein Amt, eine Samt-, Verbandsgemeinde oder Verwaltungsgemeinschaft.
+ */
+export const gemeinden = pgTable(
+  "gemeinden",
+  {
+    ags: text("ags").primaryKey(), // Amtlicher Gemeindeschlüssel, 8-stellig
+    ars: text("ars").notNull(), // Amtlicher Regionalschlüssel, 12-stellig (enthält den Gemeindeverband)
+    name: text("name").notNull(),
+    land: text("land").notNull(),
+    kreis: text("kreis"),
+    verbandName: text("verband_name"),
+    verbandTyp: text("verband_typ"),
+    einwohner: integer("einwohner"),
+    plzVerwaltung: text("plz_verwaltung"),
+    stand: date("stand").notNull(),
+  },
+  (t) => [index("gemeinden_ars_idx").on(t.ars), index("gemeinden_name_idx").on(t.name)],
+);
+
+/** Zuständige Stellen (Gewerbeamt, Ordnungsamt, Amt, Verbandsgemeinde …) mit Kontaktwegen. */
+export const gewerbeaemter = pgTable(
+  "gewerbeaemter",
+  {
+    id: serial("id").primaryKey(),
+    /** Herkunfts-ID: PVOG-Organisationseinheit (z. B. L100042.OE.2199) oder gv:<Gemeinde/Verband> für Ersatzeinträge. */
+    quelleId: text("quelle_id").notNull(),
+    name: text("name").notNull(),
+    /** Gemeinde oder Gemeindeverband, zu dem die Stelle gehört (abgeleitet). */
+    traeger: text("traeger"),
+    strasse: text("strasse"),
+    plz: text("plz"),
+    ort: text("ort"),
+    postPostfach: text("post_postfach"),
+    postStrasse: text("post_strasse"),
+    postPlz: text("post_plz"),
+    postOrt: text("post_ort"),
+    email: text("email"),
+    fax: text("fax"),
+    telefon: text("telefon"),
+    website: text("website"),
+    kontaktformular: text("kontaktformular"),
+    /** Bevorzugter Einreichungsweg: email, dann fax, dann post; „unbekannt“, wenn keine Anschrift vorliegt. */
+    kanal: text("kanal").notNull(),
+    anzahlGemeinden: integer("anzahl_gemeinden").notNull().default(0),
+    quelle: text("quelle").notNull(),
+    quelleUrl: text("quelle_url"),
+    /** Woher E-Mail und Fax stammen: pvog_oe, pvog_kontaktperson, pvog_oe_ab_ummeldung, osm, keine. */
+    quelleKanal: text("quelle_kanal"),
+    /** Datum des Abrufs bei der Quelle. */
+    stand: date("stand").notNull(),
+    /** Von Hand geprüft oder geändert: der Import überschreibt solche Einträge nicht. */
+    geprueft: boolean("geprueft").notNull().default(false),
+    notiz: text("notiz"),
+    geaendertVon: text("geaendert_von"),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("gewerbeaemter_quelle_idx").on(t.quelleId), index("gewerbeaemter_plz_idx").on(t.plz)],
+);
+
+/** Welche Stelle für welche Gemeinde zuständig ist. Rang 1 = Vorschlag; Berlin und Hamburg je Bezirk. */
+export const gewerbeamtZustaendigkeiten = pgTable(
+  "gewerbeamt_zustaendigkeiten",
+  {
+    ags: text("ags")
+      .notNull()
+      .references(() => gemeinden.ags, { onDelete: "cascade" }),
+    gewerbeamtId: integer("gewerbeamt_id")
+      .notNull()
+      .references(() => gewerbeaemter.id, { onDelete: "cascade" }),
+    rang: integer("rang").notNull().default(1),
+    bezirk: text("bezirk"),
+    /** pvog, abgeleitet_verband, ersatz_osm, ersatz_gemeindeverzeichnis, manuell */
+    herkunft: text("herkunft").notNull(),
+    stand: date("stand").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.ags, t.gewerbeamtId] }), index("gewerbeamt_zust_amt_idx").on(t.gewerbeamtId)],
+);
+
+/** Postleitzahl und Ort → Gemeinde (aus OpenStreetMap über OpenPLZ API, ODbL). „strassen“ = Anzahl Straßen als Gewicht. */
+export const plzOrte = pgTable(
+  "plz_orte",
+  {
+    plz: text("plz").notNull(),
+    ort: text("ort").notNull(),
+    ags: text("ags").notNull(),
+    bezirk: text("bezirk").notNull().default(""),
+    strassen: integer("strassen").notNull().default(0),
+  },
+  (t) => [primaryKey({ columns: [t.plz, t.ort, t.ags, t.bezirk] }), index("plz_orte_ags_idx").on(t.ags)],
+);
+
+/** Welcher Datenstand des Verzeichnisses eingespielt ist. */
+export const verzeichnisImporte = pgTable("verzeichnis_importe", {
+  id: serial("id").primaryKey(),
+  stand: text("stand").notNull(),
+  zeilen: integer("zeilen").notNull(),
+  importedAt: timestamp("imported_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export type Gewerbeamt = typeof gewerbeaemter.$inferSelect;
 
 export type Order = typeof orders.$inferSelect;
 export type OrderStatus = (typeof orderStatus.enumValues)[number];
