@@ -14,6 +14,12 @@
   --font-sans: "Source Sans 3", ui-sans-serif, system-ui, sans-serif;
 }
 
+/* Immer helles Design, auch wenn das Gerät im Dunkelmodus ist (Safari färbt sonst Formularfelder und Hintergrund dunkel). */
+:root {
+  color-scheme: light only;
+  background: #ffffff;
+}
+
 body {
   background: #f3f4f6;
   color: var(--color-ink);
