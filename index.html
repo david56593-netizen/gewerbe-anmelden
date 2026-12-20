@@ -6,6 +6,7 @@
 <title>gewerbe-anmelden.online</title>
 <meta name="claude:search" content="Website-Entwurf für einen privaten, kostenpflichtigen Antragsservice zur Gewerbeanmeldung (GewA 1) in Deutschland. Sachliches, formelles Layout mit Seitennavigation, rechtlichen Erläuterungen, Kostenübersicht und einem mehrstufigen Online-Antrag mit Vorab-Check. Deutlicher Hinweis, dass es keine Behörde ist und die Anmeldung auch direkt beim Gewerbeamt möglich ist.">
 <meta name="description" content="Privater, kostenpflichtiger Antragsservice zur Gewerbeanmeldung (GewA 1). Keine Behörde. Die Anmeldung ist auch direkt beim zuständigen Gewerbeamt möglich.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -172,6 +173,14 @@ body.form .private{font-size:13px;padding:6px 16px;text-align:center;border-bott
 #antrag .acts .sec{margin-right:0;padding:0 22px;border:2px solid var(--acc);color:var(--acc);background:transparent}
 #antrag .acts .btn:only-child,#antrag .acts span+.btn{margin-left:auto}
 
+/* Logo */
+.lg{display:inline-flex;align-items:center;gap:10px;font-family:Inter,Arial,sans-serif;color:var(--ink)}
+.lgbar{width:4px;height:34px;background:linear-gradient(#1d3a5c 0 50%,#4f86c6 50% 100%);flex:none}
+.lgtx{display:grid;line-height:1.1}
+.lg1{font-size:17px;font-weight:500;letter-spacing:-.01em}
+.lg2{font-size:12px;font-weight:600;color:#4f86c6;letter-spacing:.03em}
+.brand .lg1{font-size:19px}
+
 footer{border-top:1px solid var(--line);background:var(--soft)}
 footer .bar{align-items:flex-start;padding-block:24px;font-size:15px}
 footer .bar div{flex:1 1 220px}
@@ -184,7 +193,7 @@ footer a{color:var(--ink)}
 
 <header>
  <div class="bar">
-  <a class="brand" href="#">gewerbe-anmelden.online<small>Privater Antragsservice, keine Behörde</small></a>
+  <a class="brand" href="#"><span class="lg" aria-label="Gewerbeanmeldung Online"><span class="lgbar" aria-hidden="true"></span><span class="lgtx"><span class="lg1">Gewerbeanmeldung</span><span class="lg2">Online</span></span></span></a>
   <nav aria-label="Hauptnavigation"><a href="#">Startseite</a><a href="#kontakt">Kontakt</a><a href="#kontakt">Impressum</a></nav>
  </div>
 </header>
@@ -317,7 +326,7 @@ footer a{color:var(--ink)}
 
 <section id="antrag" aria-labelledby="ah">
  <div class="ahead"><div class="ain">
-  <a class="abrand" href="#">gewerbe-anmelden.online</a>
+  <a class="abrand" href="#"><span class="lg" aria-label="Gewerbeanmeldung Online"><span class="lgbar" aria-hidden="true"></span><span class="lgtx"><span class="lg1">Gewerbeanmeldung</span><span class="lg2">Online</span></span></span></a>
   <div class="apbar"><span class="track"><i id="pbar"></i></span><span id="ptxt">0 % erledigt</span></div>
  </div></div>
  <div class="alay">

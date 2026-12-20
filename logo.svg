@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="232" height="44" viewBox="0 0 232 44" role="img" aria-label="Gewerbeanmeldung Online">
+  <rect x="0" y="4" width="5" height="18" fill="#1d3a5c"/>
+  <rect x="0" y="22" width="5" height="18" fill="#4f86c6"/>
+  <text x="16" y="23" font-family="Inter, Arial, sans-serif" font-size="19" font-weight="500" fill="#14181d">Gewerbeanmeldung</text>
+  <text x="16" y="39" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="600" letter-spacing="0.4" fill="#4f86c6">Online</text>
+</svg>
