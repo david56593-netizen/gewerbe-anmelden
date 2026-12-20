@@ -200,7 +200,7 @@ body.form .private{font-size:13px;padding:6px 16px;text-align:center;border-bott
 #antrag .d3 .err{display:none}
 #antrag .d3{margin-bottom:6px}
 #antrag .d3>label.f{grid-template-rows:auto auto}#antrag .d3{grid-template-rows:auto auto}#antrag .d3>label.f{grid-row:span 2}
-#antrag .grp.bad .gl{color:var(--err)}
+#antrag .grp.bad .gl,#antrag .dgrp.dbad .gl{color:var(--err)}
 .alert{border-left:4px solid var(--err,#c62828);background:light-dark(#fdf1f1,#2a1717);padding:12px 16px;margin:4px 0 28px;font-size:14px;color:var(--ink)}
 .alert b{color:var(--err,#c62828)}
 #antrag .badsig{border:2px solid var(--err)}
@@ -387,17 +387,17 @@ try{const x=JSON.parse(localStorage.getItem(KEY)||'null');if(x&&x.d)S={step:x.st
 if(S.step>=STEPS.length)S.step=0;
 
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const er=n=>err[n]?`<span class="err">${err[n]}</span>`:'';
+const er=n=>err[n]&&err[n]!==true?`<span class="err" id="${n}-err">${err[n]}</span>`:'';
 const rad=(n,v,t,sub)=>`<label class="radio"><input type="radio" name="${n}" id="${n}-${v}" value="${v}" ${S.d[n]===v?'checked':''}><span>${t}${sub?`<i>${sub}</i>`:''}</span></label>`;
 const box=(n,t)=>`<label class="radio"><input type="checkbox" name="${n}" id="${n}" ${S.d[n]?'checked':''}><span>${t}</span></label>`;
-const fe=(id,help='')=>`<span class="err${err[id]?'':' hl'}" id="${id}-err">${err[id]||help}</span>`;
+const fe=(id,help='')=>`<span class="err${err[id]?'':' hl'}" id="${id}-err">${err[id]===true?'':err[id]||help}</span>`;
 const lt=l=>`<span class="lt">${l}</span>`;
 const fld=(id,l,type='text',x='',help='')=>`<label class="f${err[id]?' bad':''}" for="${id}">${lt(l)}<input id="${id}" name="${id}" type="${type}" value="${esc(S.d[id])}" ${x} ${err[id]||help?`aria-describedby="${id}-err"`:''} ${err[id]?'aria-invalid="true"':''}>${fe(id,help)}</label>`;
 const area=(id,l,x='',help='')=>`<label class="f${err[id]?' bad':''}" for="${id}">${lt(l)}<textarea id="${id}" name="${id}" ${x}>${esc(S.d[id])}</textarea>${fe(id,help)}</label>`;
 const grp=(n,l,inner,help='')=>`<div class="grp${err[n]?' bad':''}"><div class="gl">${l}</div>${help?`<small class="help">${help}</small>`:''}<div class="${inner.includes('<i>')?'col':'row'}">${inner}</div>${er(n)}</div>`;
 const adr=(p,l)=>`<div class="adr">${fld(p+'_str','Straße','text','autocomplete="address-line1"')}${fld(p+'_nr','Hausnr.','text','inputmode="text"')}${fld(p+'_plz','Postleitzahl','text','inputmode="numeric" maxlength="5"')}${fld(p+'_ort','Ort')}</div>`;
-const tel=p=>`<div class="g2"><label class="f" for="${p}_tel">${lt('Telefonnummer (optional)')}<span class="telrow"><select id="${p}_pre" name="${p}_pre" aria-label="Ländervorwahl">${PRE.map(x=>`<option ${S.d[p+'_pre']===x?'selected':''}>${x}</option>`).join('')}</select><input id="${p}_tel" name="${p}_tel" type="tel" inputmode="tel" value="${esc(S.d[p+'_tel'])}" placeholder="z. B. 151 23456789"></span>${fe(p+'_tel')}</label>${fld(p+'_mail','E-Mail-Adresse','email','autocomplete="email"')}</div>`;
-const date3=(p,l,help)=>`<div class="grp${err[p]?' bad':''}"><div class="gl">${l}</div>${help?`<small class="help">${help}</small>`:''}<div class="d3">${fld(p+'T','Tag','text','inputmode="numeric" maxlength="2"')}${fld(p+'M','Monat','text','inputmode="numeric" maxlength="2"')}${fld(p+'J','Jahr','text','inputmode="numeric" maxlength="4"')}</div>${er(p)}</div>`;
+const tel=p=>`<div class="g2"><label class="f${err[p+'_tel']?' bad':''}" for="${p}_tel">${lt('Telefonnummer (optional)')}<span class="telrow"><select id="${p}_pre" name="${p}_pre" aria-label="Ländervorwahl">${PRE.map(x=>`<option ${S.d[p+'_pre']===x?'selected':''}>${x}</option>`).join('')}</select><input id="${p}_tel" name="${p}_tel" type="tel" inputmode="tel" value="${esc(S.d[p+'_tel'])}" placeholder="z. B. 151 23456789"></span>${fe(p+'_tel')}</label>${fld(p+'_mail','E-Mail-Adresse','email','autocomplete="email"')}</div>`;
+const date3=(p,l,help)=>`<div class="grp dgrp${err[p]?' dbad':''}"><div class="gl">${l}</div>${help?`<small class="help">${help}</small>`:''}<div class="d3">${fld(p+'T','Tag','text','inputmode="numeric" maxlength="2"')}${fld(p+'M','Monat','text','inputmode="numeric" maxlength="2"')}${fld(p+'J','Jahr','text','inputmode="numeric" maxlength="4"')}</div>${er(p)}</div>`;
 
 const FREI=/arzt|ärzt|anwalt|anwält|steuerberat|architekt|journalist|übersetz|dolmetsch|künstler|schriftsteller|autor|lehrer|dozent|ingenieur|psychotherap|heilpraktik|physiotherap|hebamme|wirtschaftsprüf/i;
 const ERL=[[/makler|immobilien|darlehen|bauträger/i,'Erlaubnis nach § 34c GewO erforderlich.'],[/versicherung/i,'Erlaubnis nach § 34d GewO erforderlich.'],[/finanzanlage|anlagevermitt|anlageberat/i,'Erlaubnis nach § 34f GewO erforderlich.'],[/bewach|security|sicherheitsdienst|türsteher/i,'Erlaubnis nach § 34a GewO erforderlich.'],[/gaststätte|restaurant|\bbar\b|kneipe|imbiss|alkohol|ausschank/i,'Je nach Bundesland Gaststättenerlaubnis erforderlich.'],[/taxi|personenbeförder|fahrdienst|mietwagen/i,'Genehmigung nach dem Personenbeförderungsgesetz erforderlich.'],[/spielhalle|wettbüro|glücksspiel/i,'Erlaubnispflichtige Tätigkeit.']];
@@ -471,19 +471,81 @@ function body(){
 }
 function A(p){const d=S.d;const l1=[d[p+'_str'],d[p+'_nr']].filter(Boolean).join(' '),l2=[d[p+'_plz'],d[p+'_ort']].filter(Boolean).join(' ');return [l1,l2].filter(Boolean).join('\n')}
 
-// Pflichtfelder je Schritt
-const need=(n,msg='Bitte ausfüllen.')=>{if(!String(S.d[n]??'').trim())err[n]=msg};
+// Prüfung je Schritt mit konkreten Meldungen
+const v=n=>String(S.d[n]??'').trim();
+const need=(n,msg)=>{if(!v(n)){err[n]=msg;return false}return true};
+const MON=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+function checkDate(p,kind){
+ const T=v(p+'T'),M=v(p+'M'),J=v(p+'J'),now=new Date(),Y=now.getFullYear();
+ const bad=(f,msg)=>{err[p+f]=true;if(!err[p])err[p]=msg};
+ if(!T&&!M&&!J){bad('T',kind==='geb'?'Bitte geben Sie Ihr Geburtsdatum ein.':'Bitte geben Sie an, ab wann Sie die Tätigkeit ausüben.');err[p+'M']=err[p+'J']=true;return}
+ if(!/^\d{1,2}$/.test(T))bad('T',T?'Der Tag darf nur aus Ziffern bestehen, z. B. 7 oder 24.':'Bitte geben Sie den Tag ein.');
+ else if(+T<1||+T>31)bad('T','Der Tag muss zwischen 1 und 31 liegen.');
+ if(!/^\d{1,2}$/.test(M))bad('M',M?'Der Monat darf nur aus Ziffern bestehen, z. B. 3 für März.':'Bitte geben Sie den Monat ein.');
+ else if(+M<1||+M>12)bad('M','Der Monat muss zwischen 1 und 12 liegen.');
+ const lo=kind==='geb'?1900:Y-30,hi=kind==='geb'?Y-16:Y+1;
+ if(!/^\d{4}$/.test(J))bad('J',J?'Bitte geben Sie das Jahr vierstellig ein, z. B. '+(kind==='geb'?'1988':Y)+'.':'Bitte geben Sie das Jahr ein.');
+ else if(+J<lo||+J>hi)bad('J',kind==='geb'?(+J>hi?'Sie müssen mindestens 16 Jahre alt sein. Das Jahr darf höchstens '+hi+' sein.':'Das Jahr muss zwischen '+lo+' und '+hi+' liegen.'):'Das Jahr muss zwischen '+lo+' und '+hi+' liegen.');
+ if(err[p])return;
+ const days=new Date(+J,+M,0).getDate();
+ if(+T>days){bad('T','Den '+(+T)+'. '+MON[+M-1]+' '+J+' gibt es nicht. Der '+MON[+M-1]+' hat '+days+' Tage.');return}
+ const dt=new Date(+J,+M-1,+T);
+ if(kind==='geb'){const a16=new Date(dt);a16.setFullYear(dt.getFullYear()+16);if(a16>now){bad('J','Sie müssen mindestens 16 Jahre alt sein.');err[p+'T']=err[p+'M']=true}}
+ else{const max=new Date(now);max.setFullYear(Y+1);if(dt>max){bad('J','Der Beginn darf höchstens ein Jahr in der Zukunft liegen.')}}
+}
+const noDigits=(n,what)=>{if(v(n)&&/\d/.test(v(n)))err[n]=what+' darf keine Ziffern enthalten.'};
+function checkMail(n){
+ const m=v(n);
+ if(!m)return err[n]='Bitte geben Sie Ihre E-Mail-Adresse ein. Wir brauchen sie für die Auftragsbestätigung.';
+ if(/\s/.test(m))return err[n]='Die E-Mail-Adresse darf keine Leerzeichen enthalten.';
+ const at=m.split('@');
+ if(at.length<2)return err[n]='Der E-Mail-Adresse fehlt das @-Zeichen, z. B. name@beispiel.de.';
+ if(at.length>2)return err[n]='Die E-Mail-Adresse darf nur ein @-Zeichen enthalten.';
+ if(!at[0])return err[n]='Vor dem @ fehlt der Name, z. B. name@beispiel.de.';
+ if(!/^[^.]+(\.[^.]+)*\.[a-z]{2,}$/i.test(at[1]))return err[n]='Nach dem @ fehlt eine vollständige Domain, z. B. @gmx.de oder @gmail.com.';
+}
+function checkTel(n){const t=v(n);if(!t)return;if(/[^\d\s/()\-]/.test(t))err[n]='Die Telefonnummer darf nur Ziffern, Leerzeichen und / - enthalten.';else if(t.replace(/\D/g,'').length<5)err[n]='Die Telefonnummer ist zu kurz. Bitte mit Vorwahl angeben, z. B. 30 1234567.'}
+function checkAdr(p,wo){
+ need(p+'_str','Bitte geben Sie die Straße '+wo+' ein.');
+ if(need(p+'_nr','Bitte geben Sie die Hausnummer ein.')&&!/\d/.test(v(p+'_nr')))err[p+'_nr']='Die Hausnummer muss eine Zahl enthalten, z. B. 12 oder 12a.';
+ const z=v(p+'_plz');
+ if(!z)err[p+'_plz']='Bitte geben Sie die Postleitzahl ein.';
+ else if(/\D/.test(z))err[p+'_plz']='Die Postleitzahl darf nur aus Ziffern bestehen.';
+ else if(z.length!==5)err[p+'_plz']='Eine Postleitzahl hat 5 Ziffern, Sie haben '+z.length+' eingegeben.';
+ if(need(p+'_ort','Bitte geben Sie den Ort ein.'))noDigits(p+'_ort','Der Ort');
+}
+const countErr=()=>Object.keys(err).filter(k=>err[k]!==true).length;
 function validate(){
  err={};const d=S.d,firma=d.rf&&d.rf!=='einzel',zweig=d.fuer==='zweig'||d.fuer==='unselb';
- if(S.step===0){need('fuer','Bitte auswählen.');need('grund','Bitte auswählen.')}
- if(S.step===1){need('rf','Bitte auswählen.');need('oeff','Bitte auswählen.');if(firma){need('regname');need('anzgf')}}
- if(S.step===2){need('nn');need('vn');need('gesch','Bitte auswählen.');need('gebort');need('nat','Bitte auswählen.');if(d.gebabw)need('gebname');if(d.nat==='andere')need('natand');
-  const t=+d.gebT,m=+d.gebM,j=+d.gebJ,y=new Date().getFullYear();if(!(t>=1&&t<=31&&m>=1&&m<=12&&j>=1900&&j<=y-14))err.geb='Bitte ein gültiges Datum angeben.'}
- if(S.step===3){for(const p of ['w',...(d.same?[]:['b']),...(zweig?['h']:[])]){need(p+'_str');need(p+'_nr');need(p+'_ort');if(!/^\d{5}$/.test(d[p+'_plz']||''))err[p+'_plz']='Fünfstellige PLZ.'}
-  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.w_mail||''))err.w_mail='Bitte gültige E-Mail-Adresse angeben.';if(zweig)need('vertreter');if(d.grund==='umzug')need('fadr')}
- if(S.step===4){need('taet');need('neben','Bitte auswählen.');need('art','Bitte auswählen.');
-  const t=+d.begT,m=+d.begM,j=+d.begJ;if(!(t>=1&&t<=31&&m>=1&&m<=12&&j>=1950&&j<=2100))err.beg='Bitte ein gültiges Datum angeben.'}
- if(S.step===5){if(!sig)err.sig='Bitte unterschreiben.';if(!d.ok1)err.ok1='Bitte bestätigen.';if(!d.agb)err.agb='Bitte bestätigen.';if(!d.wid)err.wid='Bitte bestätigen.'}
+ if(S.step===0){need('fuer','Bitte wählen Sie, wofür die Anmeldung gilt.');need('grund','Bitte wählen Sie den Anlass der Anmeldung.')}
+ if(S.step===1){need('rf','Bitte wählen Sie die Rechtsform Ihres Unternehmens.');need('oeff','Bitte geben Sie an, ob die öffentliche Hand beteiligt ist. Im Zweifel „Nicht bekannt“.');
+  if(firma){need('regname','Bitte geben Sie den Namen ein, unter dem das Unternehmen eingetragen ist.');
+   if(need('anzgf','Bitte geben Sie an, wie viele Personen das Unternehmen leiten.')&&!/^[1-9]\d?$/.test(v('anzgf')))err.anzgf='Bitte geben Sie eine ganze Zahl ab 1 ein, z. B. 2.'}}
+ if(S.step===2){
+  if(need('nn','Bitte geben Sie Ihren Familiennamen ein.'))noDigits('nn','Der Familienname');
+  if(need('vn','Bitte geben Sie Ihre Vornamen ein.'))noDigits('vn','Der Vorname');
+  need('gesch','Bitte wählen Sie Ihr Geschlecht laut Geburtsurkunde.');
+  if(d.gebabw&&need('gebname','Bitte geben Sie Ihren Geburtsnamen ein oder entfernen Sie das Häkchen.'))noDigits('gebname','Der Geburtsname');
+  checkDate('geb','geb');
+  if(need('gebort','Bitte geben Sie Ihren Geburtsort und das Land ein, z. B. Köln, Deutschland.'))noDigits('gebort','Der Geburtsort');
+  need('nat','Bitte wählen Sie Ihre Staatsangehörigkeit.');
+  if(d.nat==='andere')need('natand','Bitte geben Sie Ihre Staatsangehörigkeit an, z. B. österreichisch.')}
+ if(S.step===3){
+  checkAdr('w','Ihrer Wohnung');checkTel('w_tel');checkMail('w_mail');
+  if(!d.same)checkAdr('b','des Betriebs');
+  if(zweig){checkAdr('h','der Hauptniederlassung');need('vertreter','Bitte geben Sie an, wer den Standort leitet (Name, Vornamen).')}
+  if(d.grund==='umzug')need('fadr','Bitte geben Sie die Anschrift vor dem Umzug ein.')}
+ if(S.step===4){
+  if(need('taet','Bitte beschreiben Sie, was Sie machen, z. B. „Onlinehandel mit Kleidung“.')&&v('taet').length<5)err.taet='Bitte beschreiben Sie die Tätigkeit etwas genauer (mindestens 5 Zeichen).';
+  need('neben','Bitte wählen Sie, ob Sie die Tätigkeit im Nebenerwerb ausüben.');
+  checkDate('beg','beg');
+  need('art','Bitte wählen Sie die Art des Betriebs. Für Dienstleistungen „Sonstiges“.');
+  for(const n of ['vz','tz'])if(v(n)&&!/^\d{1,4}$/.test(v(n)))err[n]='Bitte nur eine ganze Zahl eingeben, z. B. 0 oder 2.'}
+ if(S.step===5){
+  if(!sig)err.sig='Bitte unterschreiben Sie im Feld oben mit Maus oder Finger.';
+  if(!d.ok1)err.ok1='Bitte bestätigen Sie, dass Sie diesen Hinweis gelesen haben.';
+  if(!d.agb)err.agb='Bitte akzeptieren Sie die AGB, damit wir den Auftrag annehmen können.';
+  if(!d.wid)err.wid='Bitte bestätigen Sie, dass wir sofort beginnen sollen.'}
  return !Object.keys(err).length;
 }
 
@@ -497,7 +559,7 @@ function render(){
  const pct=Math.round((S.step+1)/STEPS.length*100);
  document.getElementById('pbar').style.width=pct+'%';document.getElementById('ptxt').textContent=pct+' % erledigt';
  document.getElementById('atop').hidden=S.step!==0;document.getElementById('ah').textContent=STEPS[S.step];document.getElementById('aintro').textContent=INTRO[S.step]();
- document.getElementById('wiz').innerHTML=(Object.keys(err).length?`<div class="alert" role="alert"><b>Bitte prüfen Sie die rot markierten Felder.</b> ${Object.keys(err).length===1?'Ein Feld ist':Object.keys(err).length+' Felder sind'} noch nicht korrekt ausgefüllt.</div>`:'')+body()+`<div class="acts">${S.step?`<button type="button" class="btn sec" data-back>Zurück</button>`:'<span class="small mute">Ihre Eingaben bleiben in diesem Browser gespeichert.</span>'}<button type="${last?'submit':'button'}" class="btn" ${last?'':'data-next'}>${last?'Zahlungspflichtig beauftragen':'Weiter'}</button></div><p class="small" id="msg" aria-live="polite"></p>`;
+ document.getElementById('wiz').innerHTML=(Object.keys(err).length?`<div class="alert" role="alert"><b>Bitte prüfen Sie die rot markierten Felder.</b> ${countErr()===1?'Ein Feld ist':countErr()+' Felder sind'} noch nicht korrekt ausgefüllt.</div>`:'')+body()+`<div class="acts">${S.step?`<button type="button" class="btn sec" data-back>Zurück</button>`:'<span class="small mute">Ihre Eingaben bleiben in diesem Browser gespeichert.</span>'}<button type="${last?'submit':'button'}" class="btn" ${last?'':'data-next'}>${last?'Zahlungspflichtig beauftragen':'Weiter'}</button></div><p class="small" id="msg" aria-live="polite"></p>`;
  if(last)initSig();
 }
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}window.claude?.hot?.snapshot?.(()=>S)}
@@ -545,7 +607,12 @@ W.addEventListener('click',e=>{
  if(e.target.closest('[data-back]')){err={};go(S.step-1);return}
  if(e.target.closest('[data-next]')){if(validate())go(S.step+1);else{render();W.querySelector('.bad input,.bad select,.bad textarea')?.focus()}}
 });
-W.addEventListener('input',e=>{const t=e.target;if(t.type==='radio'||t.type==='file'||!t.name)return;S.d[t.name]=t.type==='checkbox'?t.checked:t.value;if(err[t.name]){delete err[t.name];t.closest('.bad')?.classList.remove('bad');t.removeAttribute('aria-invalid');const m=document.getElementById(t.name+'-err');if(m){m.textContent='';m.classList.add('hl')}}save();
+const DP=/^(geb|beg)([TM])$/;
+const pad2=t=>{const m=t.name&&t.name.match(DP);if(m&&/^[1-9]$/.test(t.value)){t.value='0'+t.value;S.d[t.name]=t.value;save()}};
+W.addEventListener('focusout',e=>pad2(e.target));
+W.addEventListener('input',e=>{const t=e.target,m=t.name&&t.name.match(DP);if(!m||e.inputType&&e.inputType.startsWith('delete'))return;t.value=t.value.replace(/\D/g,'');const x=t.value,early=x.length===1&&(m[2]==='T'?+x>3:+x>1);if(x.length===2||early){if(early)pad2(t);const n=document.getElementById(m[1]+(m[2]==='T'?'M':'J'));if(n){n.focus();n.select()}}});
+W.addEventListener('input',e=>{const t=e.target;if(t.type==='radio'||t.type==='file'||!t.name)return;S.d[t.name]=t.type==='checkbox'?t.checked:t.value;if(err[t.name]){delete err[t.name];t.closest('.bad')?.classList.remove('bad');t.removeAttribute('aria-invalid');const m=document.getElementById(t.name+'-err');if(m){m.textContent='';m.classList.add('hl')}}
+ const dp=/^(geb|beg)[TMJ]$/.exec(t.name);if(dp){const p=dp[1];delete err[t.name];t.closest('.bad')?.classList.remove('bad');if(!['T','M','J'].some(k=>err[p+k])&&err[p]){delete err[p];document.getElementById(p+'-err')?.remove();t.closest('.dgrp')?.classList.remove('dbad')}}save();
  if(t.name==='taet'){const[k,m]=check(t.value),h=document.getElementById('hint');h.className='hint '+k;h.textContent=m}
  if(rerender.has(t.name)){const y=scrollY;render();scrollTo(0,y);document.getElementById(t.id)?.focus()}});
 W.addEventListener('change',e=>{const t=e.target;
