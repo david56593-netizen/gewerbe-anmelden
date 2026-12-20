@@ -5,10 +5,6 @@ import { site } from "@/lib/site";
 export default function SiteLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-screen flex-col bg-white">
-      <div role="note" className="border-b-2 border-amber-400 bg-amber-50 px-4 py-2 text-[15px]">
-        <b>Privater, kostenpflichtiger Antragsservice. Keine Behörde.</b> Sie können Ihr Gewerbe auch selbst und ohne
-        Servicegebühr beim zuständigen Gewerbeamt anmelden.
-      </div>
       <header className="border-b border-line bg-white">
         <div className="mx-auto flex max-w-6xl items-center px-4 py-3">
           <Link href="/" aria-label={site.name}>
