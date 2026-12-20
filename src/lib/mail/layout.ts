@@ -156,7 +156,7 @@ export function renderMail(m: MailContent): RenderedMail {
 <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="background:${C.bg}"><tr><td align="center" style="padding:24px 12px">
 <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="max-width:600px">
 <tr><td style="padding:4px 4px 16px">
-<a href="${esc(base)}" style="text-decoration:none"><img src="cid:${LOGO_CID}" width="232" alt="${esc(site.name)}" style="display:block;width:232px;max-width:70%;height:auto;border:0;font-size:18px;font-weight:700;color:${C.brand}"></a>
+<a href="${esc(base)}" style="text-decoration:none"><img src="cid:${LOGO_CID}" width="265" alt="${esc(site.name)}" style="display:block;width:265px;max-width:75%;height:auto;border:0;font-size:18px;font-weight:700;color:${C.brand}"></a>
 </td></tr>
 <tr><td style="background:#ffffff;border:1px solid ${C.line};border-top:4px solid ${C.brand};border-radius:6px;padding:28px 28px 24px;font-family:${FONT}">
 <p style="margin:0 0 14px;font-size:15px;line-height:1.6;color:${C.ink}">${esc(m.greeting)}</p>

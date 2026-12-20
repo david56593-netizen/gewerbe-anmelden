@@ -10,7 +10,7 @@ import { site } from "@/lib/site";
 const brand = (
   <Link href="/admin" className="block" aria-label={`${site.name} – Verwaltung`}>
     {/* eslint-disable-next-line @next/next/no-img-element */}
-    <img src="/logo.svg" alt={site.name} className="h-8 w-auto" />
+    <img src="/logo.svg" alt={site.name} className="h-10 w-auto" />
     <span className="mt-1.5 inline-block rounded-sm bg-brand-500 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">Verwaltung</span>
   </Link>
 );
