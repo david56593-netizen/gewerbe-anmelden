@@ -28,27 +28,35 @@ a{color:var(--acc)}
 .private{background:var(--note);border-bottom:2px solid var(--notebd);padding:9px max(4vw,16px);font-size:15px}
 .private b{font-weight:700}
 header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
-.bar{max-width:1240px;margin:0 auto;padding:12px max(4vw,16px);display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.bar{max-width:1150px;margin:0 auto;padding:12px max(3vw,16px);display:flex;align-items:center;gap:20px;flex-wrap:wrap}
 .brand{font-weight:700;font-size:20px;color:var(--ink);text-decoration:none}
 .brand small{display:block;font-weight:400;font-size:13px;color:var(--mute);line-height:1.2}
 .bar nav{margin-left:auto;display:flex;gap:20px;flex-wrap:wrap}
 .bar nav a{color:var(--ink);text-decoration:none;font-size:16px}
 .bar nav a:hover{text-decoration:underline}
 
-.page{max-width:1240px;margin:0 auto;padding:28px max(4vw,16px) 56px;display:grid;grid-template-columns:230px minmax(0,1fr) 300px;gap:36px;align-items:start}
-.toc{position:sticky;top:84px;border:1px solid var(--line);font-size:15px}
+.page{max-width:1150px;margin:0 auto;padding:28px max(3vw,16px) 56px;display:grid;grid-template-columns:240px minmax(0,1fr);gap:40px;align-items:start}
+.lcol{display:grid;gap:18px}
+.toc{border:1px solid var(--line);font-size:14px;background:var(--bg)}
 .toc b{display:block;padding:10px 14px;background:var(--soft);border-bottom:1px solid var(--line)}
 .toc a{display:block;padding:8px 14px;color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line)}
 .toc a:last-child{border-bottom:0}
 .toc a:hover{background:var(--soft)}
+#info,header,.private{font-family:Inter,"Source Sans 3",Arial,sans-serif}
+#info{font-size:15.5px;line-height:1.65}
+#info h1{font-size:clamp(26px,3vw,32px);font-weight:700;letter-spacing:-.01em;line-height:1.2}
+#info h2{font-size:22px;font-weight:700;padding-bottom:10px;border-bottom:2px solid var(--acc);letter-spacing:-.01em}
+#info h3{font-size:17px}
+#info p,#info li{max-width:none}
+.card .kv{margin:0;display:grid;gap:6px}.card .kv b{font-weight:600}
+#info .btn{font-family:Inter,Arial,sans-serif;font-size:15px}
 .crumb{font-size:14px;color:var(--mute);margin-bottom:8px}
 .box{border-left:4px solid var(--notebd);background:var(--note);padding:14px 18px;margin:20px 0}
 .box p{margin:.3em 0}
-.side{position:sticky;top:84px;display:grid;gap:16px}
 .card{border:1px solid var(--line)}
-.card h3{margin:0;padding:12px 16px;background:var(--acc);color:var(--accink);font-size:17px}
-.card .in{padding:14px 16px}
-.card dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px;font-size:15px}
+.card h3{margin:0;padding:14px 16px 0;font-size:16px}
+.card{background:var(--soft)}.card .in{padding:8px 16px 16px;font-size:14px;line-height:1.5}.card .in p{margin:0 0 10px}
+.card dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 10px;font-size:14px}
 .card dt{color:var(--mute)}.card dd{margin:0;font-weight:600}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;border:2px solid var(--acc);background:var(--acc);color:var(--accink);font:600 16px "Source Sans 3",Arial,sans-serif;cursor:pointer;text-decoration:none;border-radius:3px}
 .btn.sec{background:transparent;color:var(--acc)}
@@ -61,7 +69,7 @@ th{background:var(--soft);font-weight:600}
 .steps li::before{content:counter(s);position:absolute;left:0;top:0;width:30px;height:30px;border:2px solid var(--acc);color:var(--acc);font-weight:700;display:grid;place-items:center;border-radius:50%}
 details{border-bottom:1px solid var(--line);padding:10px 0}
 summary{cursor:pointer;font-weight:600;min-height:32px}
-@media(max-width:1080px){.page{grid-template-columns:minmax(0,1fr) 280px}.toc{display:none}}
+@media(max-width:900px){.page{grid-template-columns:minmax(0,1fr)}.toc{display:none}.lcol{order:2}}
 @media(max-width:760px){.page{grid-template-columns:minmax(0,1fr)}.side{position:static}}
 
 /* Antrag */
@@ -224,28 +232,45 @@ footer a{color:var(--ink)}
 </header>
 
 <div id="info" class="page">
- <nav class="toc" aria-label="Auf dieser Seite">
-  <b>Auf dieser Seite</b>
-  <a href="#recht">Rechtsgrundlagen</a>
-  <a href="#wer">Wer muss anmelden?</a>
-  <a href="#erlaubnis">Erlaubnispflichtige Tätigkeiten</a>
-  <a href="#amt">Zuständige Stelle</a>
-  <a href="#unterlagen">Benötigte Unterlagen</a>
-  <a href="#ablauf">Ablauf des Antrags</a>
-  <a href="#kosten">Kosten</a>
-  <a href="#fristen">Fristen und Bußgelder</a>
-  <a href="#danach">Nach der Anmeldung</a>
-  <a href="#faq">Häufige Fragen</a>
- </nav>
+ <aside class="lcol">
+  <nav class="toc" aria-label="Auf dieser Seite">
+   <b>Auf dieser Seite</b>
+   <a href="#recht">Rechtsgrundlagen</a>
+   <a href="#wer">Wer muss anmelden?</a>
+   <a href="#erlaubnis">Erlaubnispflichtige Tätigkeiten</a>
+   <a href="#amt">Zuständige Stelle</a>
+   <a href="#unterlagen">Benötigte Unterlagen</a>
+   <a href="#ablauf">Ablauf des Antrags</a>
+   <a href="#kosten">Kosten</a>
+   <a href="#fristen">Fristen und Bußgelder</a>
+   <a href="#danach">Nach der Anmeldung</a>
+   <a href="#faq">Häufige Fragen</a>
+  </nav>
+  <div class="card">
+   <h3>Online beauftragen</h3>
+   <div class="in">
+    <p>Wir füllen den Vordruck GewA 1 mit Ihren Angaben aus und reichen ihn beim zuständigen Gewerbeamt ein.</p>
+    <p><b>Servicegebühr: ab 49 €</b><br><span class="mute">Gebühr des Amts: separat, ca. 15–65 €</span></p>
+    <a class="btn" href="#antrag">Antrag starten ›</a>
+   </div>
+  </div>
+  <div class="card">
+   <h3>Auf einen Blick</h3>
+   <div class="in">
+    <p class="kv"><span><b>Formular:</b> GewA 1 nach § 14 GewO</span><span><b>Servicegebühr:</b> ab 49 €</span><span><b>Amtsgebühr:</b> ca. 15–65 €, direkt beim Amt</span><span><b>Dauer:</b> ca. 10 Minuten</span></p>
+    <p class="small mute" style="margin:10px 0 0">Privater Service. Kostenlose Alternative: direkt beim Gewerbeamt.</p>
+   </div>
+  </div>
+ </aside>
 
  <main>
   <div class="crumb">Gewerberecht · Gewerbeanzeige</div>
-  <h1>Gewerbeanmeldung nach § 14 Gewerbeordnung</h1>
+  <h1>Gewerbeanmeldung nach §&nbsp;14 Gewerbeordnung</h1>
   <p>Wer ein stehendes Gewerbe, eine Zweigniederlassung oder eine unselbständige Zweigstelle betreibt, muss dies nach § 14 Abs. 1 GewO gleichzeitig mit dem Beginn der Tätigkeit der zuständigen Behörde anzeigen. Die Anzeige erfolgt auf dem bundeseinheitlichen Vordruck GewA 1.</p>
 
   <div class="box">
    <p><b>Hinweis: Privater Antragsservice, kein Angebot einer Behörde.</b></p>
-   <p>gewerbe-anmelden.online bereitet Ihre Gewerbeanmeldung anhand Ihrer Angaben vor und reicht sie in Ihrem Auftrag beim zuständigen Gewerbeamt ein. Dafür berechnen wir eine Servicegebühr ab 49 €. Die Gebühr des Amts kommt hinzu.</p>
+   <p>gewerbe-anmelden.online bereitet Ihre Gewerbeanmeldung anhand Ihrer Angaben vor und reicht sie in Ihrem Auftrag beim zuständigen Gewerbeamt ein. Dafür berechnen wir eine Servicegebühr ab 49&nbsp;€. Die Gebühr des Amts kommt hinzu.</p>
    <p>Die Anmeldung ist auch direkt beim Gewerbeamt möglich, häufig online über das Serviceportal Ihrer Gemeinde. Allgemeine Informationen bietet das <a href="https://www.existenzgruender.de/" rel="noopener">Existenzgründungsportal des Bundes</a>.</p>
   </div>
 
@@ -332,21 +357,6 @@ footer a{color:var(--ink)}
   <details><summary>Kann ich den Auftrag widerrufen?</summary><p>Ja, innerhalb von 14 Tagen nach den gesetzlichen Regeln für Verbraucher. Wurde der Antrag auf Ihren ausdrücklichen Wunsch bereits eingereicht, erlischt das Widerrufsrecht.</p></details>
  </main>
 
- <aside class="side">
-  <div class="card">
-   <h3>Online beauftragen</h3>
-   <div class="in">
-    <dl>
-     <dt>Formular</dt><dd>GewA 1</dd>
-     <dt>Servicegebühr</dt><dd>ab 49 €</dd>
-     <dt>Gebühr des Amts</dt><dd>ca. 15–65 €, separat</dd>
-     <dt>Dauer</dt><dd>ca. 10 Minuten</dd>
-    </dl>
-    <a class="btn full" href="#antrag">Antrag starten</a>
-    <p class="small mute" style="margin:10px 0 0">Privater Service. Kostenlose Alternative: direkt beim Gewerbeamt.</p>
-   </div>
-  </div>
- </aside>
 </div>
 
 <section id="antrag" aria-labelledby="ah">
