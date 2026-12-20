@@ -7,7 +7,7 @@
 <meta name="claude:search" content="Website-Entwurf für einen privaten, kostenpflichtigen Antragsservice zur Gewerbeanmeldung (GewA 1) in Deutschland. Sachliches, formelles Layout mit Seitennavigation, rechtlichen Erläuterungen, Kostenübersicht und einem mehrstufigen Online-Antrag mit Vorab-Check. Deutlicher Hinweis, dass es keine Behörde ist und die Anmeldung auch direkt beim Gewerbeamt möglich ist.">
 <meta name="description" content="Privater, kostenpflichtiger Antragsservice zur Gewerbeanmeldung (GewA 1). Keine Behörde. Die Anmeldung ist auch direkt beim zuständigen Gewerbeamt möglich.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
 --bg:light-dark(#ffffff,#111418);--ink:light-dark(#1b1f24,#e6e8eb);--mute:light-dark(#555c66,#9ba3ad);
@@ -108,6 +108,49 @@ label.f textarea{min-height:90px;resize:vertical}
 .drop input{max-width:100%}
 .drop span{color:var(--mute);font-size:15px}
 #wiz fieldset .scroll{overflow-x:auto}
+
+/* Antrag im Formularstil */
+body.form header,body.form footer{display:none}
+body.form .private{font-size:13px;padding:6px 16px;text-align:center;border-bottom-width:1px}
+#antrag{font-family:Inter,"Source Sans 3",Arial,sans-serif;font-size:15px;line-height:1.55;--acc:light-dark(#1d3a5c,#8fb4dc)}
+.ahead{border-bottom:1px solid var(--line);background:var(--bg);position:sticky;top:0;z-index:4}
+.ain{max-width:940px;margin:0 auto;padding:16px max(3vw,16px);display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.abrand{font-weight:600;font-size:16px;color:var(--ink);text-decoration:none}
+.apbar{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:13px;color:var(--ink)}
+.track{width:96px;height:5px;border-radius:3px;background:var(--line);overflow:hidden}
+.track i{display:block;height:100%;background:var(--acc);border-radius:3px;transition:width .3s}
+.alay{max-width:940px;margin:0 auto;padding:40px max(3vw,16px) 64px;display:grid;grid-template-columns:200px minmax(0,1fr);gap:48px}
+@media(max-width:760px){.alay{grid-template-columns:minmax(0,1fr);gap:20px;padding-top:24px}.asteps{display:flex;overflow-x:auto;gap:6px}.asteps a,.asteps div{border:0!important;flex:none}}
+.asteps div{display:grid;grid-template-columns:26px minmax(0,1fr);gap:0 10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.asteps .n{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:600;background:var(--soft);color:var(--mute);grid-row:span 2}
+.asteps .t{font-size:14px;color:var(--mute)}
+.asteps .s{justify-self:start;font-size:11px;font-weight:600;padding:1px 8px;margin-top:4px;border-radius:2px;background:var(--soft);color:var(--mute)}
+.asteps .on .n{background:var(--acc);color:var(--accink)}.asteps .on .t{color:var(--ink);font-weight:600}.asteps .on .s{background:light-dark(#e3ebf5,#1e2a38);color:var(--acc)}
+.asteps .done .n{background:light-dark(#e6f2ea,#17301f);color:var(--ok)}.asteps .done .t{color:var(--ink)}.asteps .done .s{background:light-dark(#e6f2ea,#17301f);color:var(--ok)}
+.amain h2{font-size:22px;margin:0 0 6px;padding:0;font-weight:700;outline:0}
+.aintro{color:var(--mute);margin:0 0 22px;font-size:15px}
+.ticks{list-style:none;padding:0;margin:0 0 20px;font-size:14px}
+.ticks li{display:flex;gap:8px;align-items:center;margin-bottom:4px}
+.ticks svg{flex:none}
+#antrag fieldset{border:0;padding:0;margin:0 0 26px}
+#antrag legend{font-size:16px;font-weight:600;padding:0;margin-bottom:6px}
+#antrag .gl{font-size:14px;font-weight:600;margin-top:18px}
+#antrag .help{font-size:13px}
+#antrag .radio{padding:5px 0;gap:10px;font-size:15px}
+#antrag .radio i{font-size:13px}
+#antrag input[type=radio],#antrag input[type=checkbox]{appearance:none;-webkit-appearance:none;width:18px;height:18px;margin:2px 0 0;border:2px solid var(--ink);border-radius:50%;display:grid;place-items:center;flex:none;background:var(--bg);cursor:pointer}
+#antrag input[type=checkbox]{border-radius:3px}
+#antrag input[type=radio]:checked::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--acc)}
+#antrag input[type=radio]:checked{border-color:var(--acc)}
+#antrag input[type=checkbox]:checked{background:var(--acc);border-color:var(--acc)}
+#antrag input[type=checkbox]:checked::before{content:"";width:5px;height:9px;border:solid var(--accink);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}
+#antrag label.f{font-size:14px;font-weight:600;margin-top:14px}
+#antrag label.f input,#antrag label.f select,#antrag label.f textarea,#antrag .telrow select,#antrag .telrow input{font:16px Inter,Arial,sans-serif;border:1px solid light-dark(#9aa3ad,#4a525c);border-radius:4px;padding:9px 11px}
+#antrag .acts{justify-content:flex-end;margin-top:28px;padding-top:0}
+#antrag .acts .btn{border-radius:2px;min-height:46px;padding:0 22px;font:600 16px Inter,Arial,sans-serif}
+#antrag .acts .sec{margin-right:auto;border-color:transparent;color:var(--mute);padding-left:0}
+#antrag table{font-size:14px}
+#antrag .hint{font-size:14px}
 
 footer{border-top:1px solid var(--line);background:var(--soft)}
 footer .bar{align-items:flex-start;padding-block:24px;font-size:15px}
@@ -253,12 +296,17 @@ footer a{color:var(--ink)}
 </div>
 
 <section id="antrag" aria-labelledby="ah">
- <div class="fwrap">
-  <div class="crumb"><a href="#">Startseite</a> · Antrag</div>
-  <h1 id="ah">Gewerbeanmeldung beauftragen</h1>
-  <div class="box"><p><b>Privater, kostenpflichtiger Antragsservice, keine Behörde.</b> Servicegebühr ab 49 €, zuzüglich der Gebühr des Amts. Die Anmeldung ist auch direkt beim Gewerbeamt möglich.</p></div>
-  <div class="prog" id="prog" aria-label="Fortschritt"></div>
-  <form id="wiz" novalidate></form>
+ <div class="ahead"><div class="ain">
+  <a class="abrand" href="#">gewerbe-anmelden.online</a>
+  <div class="apbar"><span class="track"><i id="pbar"></i></span><span id="ptxt">0 % erledigt</span></div>
+ </div></div>
+ <div class="alay">
+  <nav class="asteps" id="prog" aria-label="Fortschritt"></nav>
+  <div class="amain">
+   <h2 id="ah" tabindex="-1"></h2>
+   <p class="aintro" id="aintro"></p>
+   <form id="wiz" novalidate></form>
+  </div>
  </div>
 </section>
 
@@ -277,7 +325,7 @@ const KEY='gewa-antrag-v2';
 const RF=[['einzel','Einzelunternehmen / Kleingewerbe',49],['gbr','GbR (Gesellschaft bürgerlichen Rechts)',69],['ohg','OHG (Offene Handelsgesellschaft)',69],['kg','KG (Kommanditgesellschaft)',69],['gmbhcokg','GmbH & Co. KG',79],['gmbh','GmbH',79],['ug','UG (haftungsbeschränkt)',79],['ag','AG (Aktiengesellschaft)',79],['ev','e.V. (eingetragener Verein)',79],['eg','eG (eingetragene Genossenschaft)',79],['stiftung','Stiftung',79],['sonst','Sonstige',79]];
 const rfInfo=k=>RF.find(r=>r[0]===k)||RF[0];
 const PERS=['gbr','ohg','kg','gmbhcokg'];
-const STEPS=['Art der Anmeldung','Betriebsinhaber','Persönliche Angaben','Adressen und Kontakt','Angaben zum Betrieb','Zusammenfassung'];
+const STEPS=['Art der Anmeldung','Betriebsinhaber','Persönliche Angaben','Adressen und Kontakt','Angaben zum Betrieb','Prüfen und beauftragen'];
 const PRE=['+49','+43','+41','+31','+32','+33','+39','+44','+48','+34','+90','+1'];
 const DEF={fuer:'',grund:'',rf:'',oeff:'',gesch:'',nat:'',neben:'',art:'',same:false,gebabw:false,w_pre:'+49',b_pre:'+49',h_pre:'+49',erl:'nein',hwk:'nein',titelnoetig:'nein',titel:'nein',aufl:'nein'};
 let S={step:0,d:{...DEF}},err={},sig='',idFile=null;
@@ -309,17 +357,17 @@ function check(t){
 
 function body(){
  const d=S.d,firma=d.rf&&d.rf!=='einzel',zweig=d.fuer==='zweig'||d.fuer==='unselb';
- if(S.step===0)return `<fieldset><legend>Wofür wird die Anmeldung erstattet?</legend>
-  ${grp('fuer','Art der Anmeldung',rad('fuer','haupt','Hauptniederlassung','Ihr eigentlicher Betrieb')+rad('fuer','zweig','Zweigniederlassung','weiterer Standort mit eigener Leitung')+rad('fuer','unselb','Unselbständige Zweigstelle','weiterer Standort ohne eigene Leitung')+rad('fuer','reise','Reisegewerbe','Tätigkeit ohne feste Betriebsstätte, z. B. Markthandel'))}
+ if(S.step===0)return `${S.step===0?TICKS:''}<fieldset>
+  ${grp('fuer','Die Anmeldung gilt für',rad('fuer','haupt','Hauptniederlassung','Ihr eigentlicher Betrieb')+rad('fuer','zweig','Zweigniederlassung','weiterer Standort mit eigener Leitung')+rad('fuer','unselb','Unselbständige Zweigstelle','weiterer Standort ohne eigene Leitung')+rad('fuer','reise','Reisegewerbe','Tätigkeit ohne feste Betriebsstätte, z. B. Markthandel'))}
   ${grp('grund','Anlass der Anmeldung',rad('grund','neu','Neugründung','Sie starten einen neuen Betrieb.')+rad('grund','ueber','Übernahme','Kauf, Pacht oder Erbe eines bestehenden Betriebs.')+rad('grund','form','Wechsel der Rechtsform')+rad('grund','gesell','Eintritt eines Gesellschafters')+rad('grund','umwand','Umwandlung','Verschmelzung oder Spaltung nach dem Umwandlungsgesetz.')+rad('grund','umzug','Zuzug aus einer anderen Gemeinde','Ihr bestehender Betrieb zieht um.'))}</fieldset>`;
- if(S.step===1)return `<fieldset><legend>Wer betreibt das Gewerbe?</legend>
+ if(S.step===1)return `<fieldset>
   <label class="f${err.rf?' bad':''}" for="rf">Rechtsform<select id="rf" name="rf"><option value="">Bitte auswählen</option>${RF.map(([k,t])=>`<option value="${k}" ${d.rf===k?'selected':''}>${t}</option>`).join('')}</select>${er('rf')}</label>
   ${firma?`${area('regname','Eingetragener Name mit Rechtsform','rows="2"',d.rf==='gbr'?'Bei einer nicht eingetragenen GbR: Name der GbR und die weiteren geschäftsführenden Gesellschafter.':'So wie im Register eingetragen, z. B. „Muster GmbH“.')}
    ${d.rf==='gbr'?'':fld('regnr','Registergericht und Registernummer','text','placeholder="z. B. Amtsgericht Köln, HRB 12345"')}
    ${fld('anzgf',PERS.includes(d.rf)?'Zahl der geschäftsführenden Gesellschafter':'Zahl der gesetzlichen Vertreter','text','inputmode="numeric"')}`:''}
   ${fld('fname','Geschäftsbezeichnung (optional)','text','placeholder="z. B. Friseur Haargenau"','Nur nötig, wenn Ihr Geschäft unter einem anderen Namen auftritt.')}
   ${grp('oeff','Ist die öffentliche Hand beteiligt?',rad('oeff','ja','Ja')+rad('oeff','nein','Nein')+rad('oeff','unb','Nicht bekannt'),'Also Bund, Land oder eine Kommune als Anteilseigner.')}</fieldset>`;
- if(S.step===2)return `<fieldset><legend>${firma?'Angaben zum gesetzlichen Vertreter bzw. Gesellschafter':'Angaben zu Ihrer Person'}</legend>
+ if(S.step===2)return `<fieldset>
   <div class="g2">${fld('nn','Familienname','text','autocomplete="family-name"')}${fld('vn','Vornamen','text','autocomplete="given-name"','Alle Vornamen laut Geburtsurkunde.')}</div>
   ${grp('gesch','Geschlecht',rad('gesch','m','männlich')+rad('gesch','w','weiblich')+rad('gesch','d','divers')+rad('gesch','o','ohne Angabe'),'Wie in der Geburtsurkunde eingetragen.')}
   ${box('gebabw','Mein Geburtsname ist ein anderer als mein Familienname')}
@@ -335,7 +383,7 @@ function body(){
   ${zweig?`<fieldset><legend>Hauptniederlassung</legend>${adr('h')}${tel('h',false)}</fieldset>
   <fieldset><legend>Leitung vor Ort</legend>${fld('vertreter','Name, Vornamen der vertretungsberechtigten Person bzw. Betriebsleitung')}<div class="g2">${fld('v_tel','Telefonnummer (optional)','tel')}${fld('v_mail','E-Mail-Adresse (optional)','email')}</div></fieldset>`:''}
   ${d.grund==='umzug'?`<fieldset><legend>Bisherige Betriebsstätte</legend>${fld('fadr','Anschrift vor dem Umzug','text','placeholder="Straße Hausnr., PLZ Ort"')}</fieldset>`:''}`;
- if(S.step===4){const[k,m]=check(d.taet);return `<fieldset><legend>Ihre Tätigkeit</legend>
+ if(S.step===4){const[k,m]=check(d.taet);return `<fieldset>
   ${area('taet','Angemeldete Tätigkeit','rows="4" placeholder="z. B. Onlinehandel mit Fahrradzubehör sowie Reparatur von Fahrrädern"','So genau wie möglich, z. B. „Herstellung von Möbeln“ oder „Großhandel mit Lebensmitteln“. Mehrere Tätigkeiten sind möglich; die wichtigste zuerst.')}
   <div class="hint ${k}" id="hint" aria-live="polite">${m}</div>
   ${grp('neben','Üben Sie die Tätigkeit im Nebenerwerb aus?',rad('neben','ja','Ja')+rad('neben','nein','Nein'),'Nebenerwerb heißt: neben einer anderen Hauptbeschäftigung, z. B. einem Job oder Studium.')}
@@ -383,9 +431,16 @@ function validate(){
  return !Object.keys(err).length;
 }
 
+const INTRO=[()=>'Wählen Sie, wofür und aus welchem Anlass Sie Ihr Gewerbe anmelden.',()=>'Wer betreibt das Gewerbe: Sie selbst oder ein Unternehmen?',()=>S.d.rf&&S.d.rf!=='einzel'?'Angaben zum Geschäftsführer bzw. geschäftsführenden Gesellschafter, wie im Ausweis.':'Angaben zu Ihrer Person, so wie in Ihrem Ausweis.',()=>'Ihre Wohnanschrift, die Anschrift des Betriebs und wie wir Sie erreichen.',()=>'Was Sie machen und ab wann.',()=>'Kontrollieren Sie Ihre Angaben, unterschreiben Sie und erteilen Sie den Auftrag.'];
+const TICK='<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="none" stroke="#1f8a4c" stroke-width="1.5"/><path d="M5 8.2l2 2 4-4.4" fill="none" stroke="#1f8a4c" stroke-width="1.6" stroke-linecap="round"/></svg>';
+const TICKS=`<ul class="ticks"><li>${TICK}In rund 10 Minuten ausgefüllt</li><li>${TICK}Verschlüsselte Übertragung, Verarbeitung nach DSGVO</li><li>${TICK}Privater Service, keine Behörde. Selbstanmeldung beim Amt ist ebenfalls möglich.</li></ul>`;
 function render(){
  const last=S.step===STEPS.length-1;
- document.getElementById('prog').innerHTML=STEPS.map((s,i)=>`<span class="${i===S.step?'on':i<S.step?'done':''}"><b>Schritt ${i+1}</b>${s}</span>`).join('');
+ const st=i=>i<S.step?['done','Erledigt']:i===S.step?['on','Aktuell']:['','Offen'];
+ document.getElementById('prog').innerHTML=STEPS.slice(0,Math.min(S.step+2,STEPS.length)).map((s,i)=>{const[c,t]=st(i);return `<div class="${c}"><span class="n">${i<S.step?'✓':i+1}</span><span class="t">${s}</span><span class="s">${t}</span></div>`}).join('');
+ const pct=Math.round((S.step+1)/STEPS.length*100);
+ document.getElementById('pbar').style.width=pct+'%';document.getElementById('ptxt').textContent=pct+' % erledigt';
+ document.getElementById('ah').textContent=STEPS[S.step];document.getElementById('aintro').textContent=INTRO[S.step]();
  document.getElementById('wiz').innerHTML=(Object.keys(err).length?'<div class="hint warn" role="alert">Bitte prüfen Sie die markierten Felder.</div>':'')+body()+`<div class="acts">${S.step?`<button type="button" class="btn sec" data-back>Zurück</button>`:'<span class="small mute">Ihre Eingaben bleiben in diesem Browser gespeichert.</span>'}<button type="${last?'submit':'button'}" class="btn" ${last?'':'data-next'}>${last?'Zahlungspflichtig beauftragen':'Weiter'}</button></div><p class="small" id="msg" aria-live="polite"></p>`;
  if(last)initSig();
 }
@@ -428,7 +483,7 @@ async function makePdf(){
 
 const W=document.getElementById('wiz');
 const rerender=new Set(['fuer','grund','rf','nat','gebabw','same','erl','hwk','art','titelnoetig','titel','aufl','uvtnb','unrnb','idlater']);
-const go=i=>{S.step=i;save();render();document.getElementById('ah').scrollIntoView()};
+const go=i=>{S.step=i;save();render();scrollTo(0,0);document.getElementById('ah').focus({preventScroll:true})};
 W.addEventListener('click',e=>{
  if(e.target.id==='pdfbtn'){makePdf();return}
  if(e.target.closest('[data-back]')){err={};go(S.step-1);return}
