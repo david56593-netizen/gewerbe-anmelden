@@ -1,10 +1,11 @@
-// Legt in Vorschau-Deployments einen Testzugang für die Verwaltung an (nur Hash des Passworts).
-// In Production wird nichts angelegt, und die Anmeldung mit dieser E-Mail ist dort gesperrt
-// (siehe TEST_ADMIN_EMAIL in src/lib/admin/auth-actions.ts). Vor dem Livegang löschen.
+// Legt einen Testzugang für die Verwaltung an (nur Hash des Passworts), auf Wunsch von David auch für die
+// Live-Seite, solange dort keine echten Bestellungen laufen. VOR EINEM ECHTEN START LÖSCHEN:
+// dieses Skript, den Aufruf in package.json (vercel-build) und den Eintrag in admin_users
+// (delete from admin_users where email = 'test@gewerbe-anmelden.online').
 import postgres from "postgres";
 
 const url = process.env.DATABASE_URL_UNPOOLED || process.env.DATABASE_URL;
-if (!url || process.env.VERCEL_ENV === "production") process.exit(0);
+if (!url) process.exit(0);
 
 const sql = postgres(url, { max: 1 });
 try {
