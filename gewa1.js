@@ -50,10 +50,10 @@
     T(incl('(Mobll-)Telefonnummer'), lines(tel('w'), d.w_mail), true);
     if (zweig) T(incl('Vertretungsberechtigte Person'), [d.vertreter, d.v_tel, d.v_mail].filter(Boolean).join(', '));
     T(exact('Betriebsstätte'), d.same ? adr('w') : adr('b'), true);
-    T(incl('Internetadresse_15'), d.same ? lines(tel('w'), d.w_mail) : lines(tel('b'), d.b_mail), true);
+    T(incl('Internetadresse_15'), lines(tel('w'), d.w_mail), true);
     if (zweig) {
       T(incl('Hauptniederlassung'), adr('h'), true);
-      T(incl('Internetadresse_16'), lines(tel('h'), d.h_mail), true);
+      
     }
     if (d.grund === 'umzug') T(exact('Frühere Betriebsstätte'), d.fadr, true);
 

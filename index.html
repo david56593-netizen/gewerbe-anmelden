@@ -95,14 +95,14 @@ label.f textarea{min-height:90px;resize:vertical}
 .grp{margin-top:6px}
 .err{display:block;color:var(--warn);font-weight:600;font-size:15px;margin-top:4px}
 .bad input,.bad select,.bad textarea{border-color:var(--warn)!important;border-width:2px!important}
-.adr{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,1fr);gap:0 14px}
-.adr label:nth-child(3){grid-column:1/2;max-width:180px}
-@media(max-width:520px){.adr{grid-template-columns:minmax(0,1fr)}.adr label:nth-child(3){max-width:none}}
+.adr{display:grid;grid-template-columns:130px minmax(0,1fr) 110px;gap:0 14px}
+.adr label:nth-child(1){grid-column:1/3}.adr label:nth-child(2){grid-column:3}.adr label:nth-child(3){grid-column:1}.adr label:nth-child(4){grid-column:2/4}
+@media(max-width:420px){.adr{grid-template-columns:110px minmax(0,1fr) 90px}}
 .d3{display:grid;grid-template-columns:80px 80px 110px;gap:0 10px}
 .d3 label.f{margin-top:4px;font-weight:400;font-size:15px}
 .telrow{display:flex;gap:8px;margin-top:5px}
 .telrow select,.telrow input{font:16px "Source Sans 3",Arial,sans-serif;padding:10px;border:1px solid var(--mute);border-radius:2px;background:var(--bg);color:var(--ink);min-height:44px}
-.telrow select{flex:none}.telrow input{flex:1;width:100%}
+.telrow select{flex:none;width:96px!important}.telrow input{flex:1;width:auto!important;min-width:0}
 .sig{display:block;width:100%;max-width:600px;height:auto;aspect-ratio:10/3;border:1px dashed var(--mute);background:#fff;touch-action:none;margin:10px 0;cursor:crosshair}
 .badsig{border:2px solid var(--warn)}
 .drop{display:grid;gap:4px;justify-items:center;text-align:center;border:1px dashed var(--mute);padding:22px;margin-top:10px;cursor:pointer;background:var(--soft)}
@@ -370,7 +370,7 @@ const fld=(id,l,type='text',x='',help='')=>`<label class="f${err[id]?' bad':''}"
 const area=(id,l,x='',help='')=>`<label class="f${err[id]?' bad':''}" for="${id}">${l}${help?`<small class="help">${help}</small>`:''}<textarea id="${id}" name="${id}" ${x}>${esc(S.d[id])}</textarea>${er(id)}</label>`;
 const grp=(n,l,inner,help='')=>`<div class="grp${err[n]?' bad':''}"><div class="gl">${l}</div>${help?`<small class="help">${help}</small>`:''}<div class="${inner.includes('<i>')?'col':'row'}">${inner}</div>${er(n)}</div>`;
 const adr=(p,l)=>`<div class="adr">${fld(p+'_str','Straße','text','autocomplete="address-line1"')}${fld(p+'_nr','Hausnr.','text','inputmode="text"')}${fld(p+'_plz','Postleitzahl','text','inputmode="numeric" maxlength="5"')}${fld(p+'_ort','Ort')}</div>`;
-const tel=(p,mailReq=true)=>`<div class="g2"><label class="f" for="${p}_tel">Telefonnummer (optional)<span class="telrow"><select id="${p}_pre" name="${p}_pre" aria-label="Ländervorwahl">${PRE.map(x=>`<option ${S.d[p+'_pre']===x?'selected':''}>${x}</option>`).join('')}</select><input id="${p}_tel" name="${p}_tel" type="tel" value="${esc(S.d[p+'_tel'])}" placeholder="z. B. 151 23456789"></span></label>${fld(p+'_mail',mailReq?'E-Mail-Adresse':'E-Mail-Adresse (optional)','email','autocomplete="email"')}</div>`;
+const tel=(p,mailReq=true)=>`<div class="g2"><label class="f" for="${p}_tel">Telefonnummer (optional)<span class="telrow"><select id="${p}_pre" name="${p}_pre" aria-label="Ländervorwahl">${PRE.map(x=>`<option ${S.d[p+'_pre']===x?'selected':''}>${x}</option>`).join('')}</select><input id="${p}_tel" name="${p}_tel" type="tel" value="${esc(S.d[p+'_tel'])}" placeholder="z. B. 151 23456789"></span></label>${fld(p+'_mail','E-Mail-Adresse','email','autocomplete="email" required')}</div>`;
 const date3=(p,l,help)=>`<div class="grp${err[p]?' bad':''}"><div class="gl">${l}</div><small class="help">${help}</small><div class="d3">${fld(p+'T','Tag','text','inputmode="numeric" maxlength="2"')}${fld(p+'M','Monat','text','inputmode="numeric" maxlength="2"')}${fld(p+'J','Jahr','text','inputmode="numeric" maxlength="4"')}</div>${er(p)}</div>`;
 
 const FREI=/arzt|ärzt|anwalt|anwält|steuerberat|architekt|journalist|übersetz|dolmetsch|künstler|schriftsteller|autor|lehrer|dozent|ingenieur|psychotherap|heilpraktik|physiotherap|hebamme|wirtschaftsprüf/i;
@@ -409,8 +409,8 @@ function body(){
   ${firma?'<p class="small mute">Gibt es weitere Gesellschafter bzw. Vertreter, brauchen wir deren Angaben ebenfalls. Wir melden uns dazu nach Ihrem Auftrag.</p>':''}</fieldset>`;
  if(S.step===3)return `<fieldset><legend>Wohnanschrift</legend>${adr('w')}${tel('w')}<small class="help">Telefon für Rückfragen, E-Mail für die Bestätigung Ihres Auftrags.</small></fieldset>
   <fieldset><legend>${d.fuer==='reise'?'Betriebssitz':'Betriebsstätte'}</legend>${box('same','Der Betrieb befindet sich an meiner Wohnanschrift')}
-  ${d.same?'':adr('b')+tel('b',false)}<small class="help">Nach dieser Anschrift richtet sich, welches Gewerbeamt zuständig ist.</small></fieldset>
-  ${zweig?`<fieldset><legend>Hauptniederlassung</legend>${adr('h')}${tel('h',false)}</fieldset>
+  ${d.same?'':adr('b')}<small class="help">Nach dieser Anschrift richtet sich, welches Gewerbeamt zuständig ist.</small></fieldset>
+  ${zweig?`<fieldset><legend>Hauptniederlassung</legend>${adr('h')}</fieldset>
   <fieldset><legend>Leitung vor Ort</legend>${fld('vertreter','Name, Vornamen der vertretungsberechtigten Person bzw. Betriebsleitung')}<div class="g2">${fld('v_tel','Telefonnummer (optional)','tel')}${fld('v_mail','E-Mail-Adresse (optional)','email')}</div></fieldset>`:''}
   ${d.grund==='umzug'?`<fieldset><legend>Bisherige Betriebsstätte</legend>${fld('fadr','Anschrift vor dem Umzug','text','placeholder="Straße Hausnr., PLZ Ort"')}</fieldset>`:''}`;
  if(S.step===4){const[k,m]=check(d.taet);return `<fieldset>
