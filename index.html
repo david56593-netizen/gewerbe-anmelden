@@ -154,6 +154,24 @@ body.form .private{font-size:13px;padding:6px 16px;text-align:center;border-bott
 #antrag table{font-size:14px}
 #antrag .hint{font-size:14px}
 
+/* Felder im Formularstil */
+#antrag label.f{margin-top:24px}
+#antrag .grp{margin-top:26px}
+#antrag .gl{margin-top:0}
+#antrag .row{display:flex;flex-wrap:wrap;gap:4px 26px;margin-top:6px}
+#antrag .col{margin-top:4px}
+#antrag .g2{align-items:end}
+#antrag label.f input,#antrag label.f select,#antrag label.f textarea,#antrag .telrow select,#antrag .telrow input{background:light-dark(#f0f1f3,#1c2026);border:0;border-bottom:2px solid var(--ink);border-radius:0;min-height:52px;padding:12px 14px;margin-top:8px;box-shadow:none}
+#antrag .telrow{margin-top:8px}#antrag .telrow select,#antrag .telrow input{margin-top:0}
+#antrag label.f select,#antrag .telrow select{appearance:none;-webkit-appearance:none;padding-right:40px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23555' stroke-width='1.6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;cursor:pointer}
+#antrag label.f input:focus,#antrag label.f select:focus,#antrag label.f textarea:focus,#antrag .telrow input:focus,#antrag .telrow select:focus{outline:0;border-bottom-color:var(--acc);background-color:light-dark(#e8ecf2,#222a34)}
+#antrag .bad input,#antrag .bad select,#antrag .bad textarea{border-width:0 0 2px!important;border-bottom-color:var(--warn)!important}
+#antrag .d3 label.f{margin-top:10px}
+#antrag .acts{justify-content:space-between;align-items:center}
+#antrag .acts .btn{min-height:48px;border-radius:0;border:2px solid var(--acc)}
+#antrag .acts .sec{margin-right:0;padding:0 22px;border:2px solid var(--acc);color:var(--acc);background:transparent}
+#antrag .acts .btn:only-child,#antrag .acts span+.btn{margin-left:auto}
+
 footer{border-top:1px solid var(--line);background:var(--soft)}
 footer .bar{align-items:flex-start;padding-block:24px;font-size:15px}
 footer .bar div{flex:1 1 220px}
@@ -341,7 +359,7 @@ const rad=(n,v,t,sub)=>`<label class="radio"><input type="radio" name="${n}" id=
 const box=(n,t)=>`<label class="radio"><input type="checkbox" name="${n}" id="${n}" ${S.d[n]?'checked':''}><span>${t}</span></label>`;
 const fld=(id,l,type='text',x='',help='')=>`<label class="f${err[id]?' bad':''}" for="${id}">${l}${help?`<small class="help">${help}</small>`:''}<input id="${id}" name="${id}" type="${type}" value="${esc(S.d[id])}" ${x}>${er(id)}</label>`;
 const area=(id,l,x='',help='')=>`<label class="f${err[id]?' bad':''}" for="${id}">${l}${help?`<small class="help">${help}</small>`:''}<textarea id="${id}" name="${id}" ${x}>${esc(S.d[id])}</textarea>${er(id)}</label>`;
-const grp=(n,l,inner,help='')=>`<div class="grp${err[n]?' bad':''}"><div class="gl">${l}</div>${help?`<small class="help">${help}</small>`:''}${inner}${er(n)}</div>`;
+const grp=(n,l,inner,help='')=>`<div class="grp${err[n]?' bad':''}"><div class="gl">${l}</div>${help?`<small class="help">${help}</small>`:''}<div class="${inner.includes('<i>')?'col':'row'}">${inner}</div>${er(n)}</div>`;
 const adr=(p,l)=>`<div class="adr">${fld(p+'_str','Straße','text','autocomplete="address-line1"')}${fld(p+'_nr','Hausnr.','text','inputmode="text"')}${fld(p+'_plz','Postleitzahl','text','inputmode="numeric" maxlength="5"')}${fld(p+'_ort','Ort')}</div>`;
 const tel=(p,mailReq=true)=>`<div class="g2"><label class="f" for="${p}_tel">Telefonnummer (optional)<span class="telrow"><select id="${p}_pre" name="${p}_pre" aria-label="Ländervorwahl">${PRE.map(x=>`<option ${S.d[p+'_pre']===x?'selected':''}>${x}</option>`).join('')}</select><input id="${p}_tel" name="${p}_tel" type="tel" value="${esc(S.d[p+'_tel'])}" placeholder="z. B. 151 23456789"></span></label>${fld(p+'_mail',mailReq?'E-Mail-Adresse':'E-Mail-Adresse (optional)','email','autocomplete="email"')}</div>`;
 const date3=(p,l,help)=>`<div class="grp${err[p]?' bad':''}"><div class="gl">${l}</div><small class="help">${help}</small><div class="d3">${fld(p+'T','Tag','text','inputmode="numeric" maxlength="2"')}${fld(p+'M','Monat','text','inputmode="numeric" maxlength="2"')}${fld(p+'J','Jahr','text','inputmode="numeric" maxlength="4"')}</div>${er(p)}</div>`;
