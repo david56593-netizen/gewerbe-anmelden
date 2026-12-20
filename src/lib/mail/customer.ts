@@ -1,6 +1,7 @@
 import { CHANNEL_LABEL } from "@/lib/admin/data";
 import { KIND_LABEL, LEGAL_FORMS } from "@/lib/order-input";
 import { bank } from "@/lib/payment";
+import { musterWiderrufsformular, WAIVER_TEXT, WITHDRAWAL_PATH, WITHDRAWAL_STATEMENT, widerrufsbelehrung } from "@/lib/legal";
 import { site, siteUrl } from "@/lib/site";
 import { renderMail, type Block, type RenderedMail } from "./layout";
 
@@ -33,9 +34,7 @@ const euro = (cents: number) => (cents / 100).toLocaleString("de-DE", { style: "
 const greeting = (o: MailOrder) => `Guten Tag ${o.firstName} ${o.lastName},`.replace(/\s+,/, ",");
 const payUrl = (o: MailOrder) => `${siteUrl()}/auftrag/${o.token}/bezahlen`;
 
-/** Wortlaut der Checkbox „sofort beginnen“ aus dem Antrag (index.html, Feld wid). */
-export const WAIVER_TEXT =
-  "Ich möchte, dass Sie sofort beginnen. Mir ist bekannt, dass mein Widerrufsrecht erlischt, sobald der Auftrag vollständig ausgeführt ist (§ 356 Abs. 4 BGB).";
+export { WAIVER_TEXT };
 
 function orderFacts(o: MailOrder, extra: { label: string; value: string; mono?: boolean }[] = []): Block {
   return {
@@ -115,8 +114,18 @@ export function bestellbestaetigung(o: MailOrder): RenderedMail {
       {
         type: "small",
         title: "Ihre Erklärung bei der Bestellung",
-        lines: [WAIVER_TEXT, `Bestätigt am ${fmtDateTime(o.createdAt)} Uhr. Die AGB und die Widerrufsbelehrung finden Sie unter ${siteUrl()}/#kontakt.`],
+        lines: [WAIVER_TEXT, `Bestätigt am ${fmtDateTime(o.createdAt)} Uhr. Es gelten unsere AGB: ${siteUrl()}/agb`],
       },
+      {
+        type: "small",
+        title: "Widerrufsbelehrung",
+        lines: [
+          ...widerrufsbelehrung().flatMap((b) => [...(b.title ? [`**${b.title}**`] : []), b.text]),
+          `Online widerrufen: ${siteUrl()}${WITHDRAWAL_PATH}?nr=${o.orderNumber}`,
+          "– Ende der Widerrufsbelehrung –",
+        ],
+      },
+      { type: "small", title: "Muster-Widerrufsformular", lines: musterWiderrufsformular() },
     ],
   });
 }
@@ -227,6 +236,40 @@ export const SAMPLE_ORDER: MailOrder = {
   token: "BEISPIEL-LINK-NICHT-ECHT",
 };
 
+/* ------------------------------------------------------------------ */
+/* Widerruf eingegangen (Online-Widerruf, § 356a BGB)                   */
+/* ------------------------------------------------------------------ */
+
+export function widerrufEingang(input: { name: string; orderNumber: string; email: string; receivedAt: Date }): RenderedMail {
+  const t = input.receivedAt.toLocaleString("de-DE", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    timeZone: "Europe/Berlin",
+  });
+  return renderMail({
+    subject: `Eingangsbestätigung Ihres Widerrufs – ${input.orderNumber}`,
+    preheader: `Ihr Widerruf ist am ${t} Uhr bei uns eingegangen.`,
+    greeting: "Guten Tag,",
+    blocks: [
+      { type: "p", text: `Ihr Widerruf ist am **${t} Uhr** über die Online-Widerrufsfunktion auf ${siteUrl()} bei uns eingegangen.` },
+      {
+        type: "facts",
+        rows: [
+          { label: "Name", value: input.name },
+          { label: "Auftragsnummer", value: input.orderNumber, mono: true },
+          { label: "E-Mail", value: input.email },
+          { label: "Erklärung", value: WITHDRAWAL_STATEMENT },
+        ],
+      },
+      { type: "p", text: "Diese E-Mail bestätigt den Eingang Ihres Widerrufs. Ist Ihre Gewerbeanmeldung noch nicht beim Gewerbeamt eingereicht, reichen wir sie nicht mehr ein und erstatten bereits Gezahltes. Wir melden uns, falls wir Rückfragen haben." },
+    ],
+  });
+}
+
 export const TEMPLATES: { id: string; label: string; render: () => RenderedMail }[] = [
   { id: "bestaetigung", label: "Bestellbestätigung", render: () => bestellbestaetigung(SAMPLE_ORDER) },
   { id: "zahlung", label: "Zahlung erhalten", render: () => zahlungErhalten(SAMPLE_ORDER) },
@@ -234,4 +277,9 @@ export const TEMPLATES: { id: string; label: string; render: () => RenderedMail 
   { id: "eingereicht_offen", label: "Eingereicht, Zahlung offen", render: () => eingereicht(SAMPLE_ORDER, false) },
   { id: "erinnerung_1", label: "Zahlungserinnerung (Tag 2)", render: () => erinnerung(SAMPLE_ORDER, "erinnerung_1") },
   { id: "erinnerung_2", label: "Zweite Erinnerung (Tag 5)", render: () => erinnerung(SAMPLE_ORDER, "erinnerung_2") },
+  {
+    id: "widerruf",
+    label: "Widerruf eingegangen",
+    render: () => widerrufEingang({ name: "Anna Beispiel", orderNumber: SAMPLE_ORDER.orderNumber, email: "anna@example.de", receivedAt: new Date() }),
+  },
 ];

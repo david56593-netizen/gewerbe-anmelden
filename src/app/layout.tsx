@@ -11,9 +11,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="de" className="h-full antialiased">
       <head>
-        {/* Gleiche Schrift wie die Startseite (index.html) */}
-        {/* eslint-disable-next-line @next/next/no-page-custom-font */}
-        <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet" />
+        {/* Gleiche Schrift wie die Startseite, vom eigenen Server (fonts/ wird nach public/ kopiert, keine Verbindung zu Google) */}
+        {/* eslint-disable-next-line @next/next/no-css-tags */}
+        <link href="/fonts/fonts.css" rel="stylesheet" />
       </head>
       <body className="flex min-h-full flex-col font-sans">{children}</body>
     </html>
