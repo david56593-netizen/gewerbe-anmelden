@@ -471,7 +471,6 @@ function body(){
    <table><tr><td>Servicegebühr gewerbe-anmelden.online</td><td><b>${pr},00 €</b></td></tr><tr><td>Gebühr des Gewerbeamts, wird vom Amt gesondert erhoben</td><td>ca. 15–65 €</td></tr></table>
    <div class="${err.agb?'bad':''}">${box('agb',`Ich akzeptiere die AGB und beauftrage gewerbe-anmelden.online mit meiner Gewerbeanmeldung zum Preis von ${pr},00 €. Die Widerrufsbelehrung habe ich gelesen.`)}${er('agb')}</div>
    <div class="${err.wid?'bad':''}">${box('wid','Ich möchte, dass Sie sofort beginnen. Mir ist bekannt, dass mein Widerrufsrecht erlischt, sobald der Auftrag vollständig ausgeführt ist (§ 356 Abs. 4 BGB).')}${er('wid')}</div>
-   <p class="small mute">Entwurf: Bezahlung und Einreichung sind in dieser Vorschau noch nicht angeschlossen.</p>
    <p class="pvhint">gewerbe-anmelden.online ist ein privater Service mit Servicegebühr und keine Behörde.</p></fieldset>`;
 }
 function A(p){const d=S.d;const l1=[d[p+'_str'],d[p+'_nr']].filter(Boolean).join(' '),l2=[d[p+'_plz'],d[p+'_ort']].filter(Boolean).join(' ');return [l1,l2].filter(Boolean).join('\n')}
