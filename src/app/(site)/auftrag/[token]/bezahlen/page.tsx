@@ -86,7 +86,7 @@ async function Payment({ params, searchParams }: PageProps<"/auftrag/[token]/bez
           </Block>
           <div className="space-y-1">
             <Line label="Zahlungsstatus" value={<span className="rounded-sm bg-amber-100 px-2 py-0.5 text-amber-900">offen</span>} />
-            <Line label="Servicegebühr inkl. 19 % USt." value={total} />
+            <Line label="Servicegebühr" value={total} />
             <Line label="Gebühr des Gewerbeamts" value="erhebt das Amt gesondert" />
             <div className="flex justify-between border-t border-line pt-2 text-base font-bold">
               <span>Zu zahlen</span>

@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-/** Rechtsformen und Servicegebühr in Euro (inkl. USt.), wie im Antrag (index.html, Konstante RF). */
+/** Rechtsformen und Servicegebühr in Euro (ohne ausgewiesene MwSt.), wie im Antrag (index.html, Konstante RF). */
 export const LEGAL_FORMS: Record<string, { label: string; price: number }> = {
   einzel: { label: "Einzelunternehmen / Kleingewerbe", price: 49 },
   gbr: { label: "GbR", price: 69 },

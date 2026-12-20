@@ -5,6 +5,7 @@ import { PageHeader } from "@/components/admin/ui";
 import { byMonth, dailyUmsatz, kennzahlen, type UmsatzRow } from "@/lib/admin/umsatz";
 import { requireAdmin } from "@/lib/admin/session";
 import { formatEuro } from "@/lib/admin/data";
+import { vatActive } from "@/lib/site";
 
 export const metadata: Metadata = { title: "Umsätze" };
 
@@ -86,8 +87,8 @@ async function Umsaetze({ searchParams }: PageProps<"/admin/umsaetze">) {
               <Th>Bezahlt<br />€</Th>
               <Th>Quote<br />%</Th>
               <Th>Storniert<br />#</Th>
-              <Th>Umsatz&shy;steuer<br />€</Th>
-              <Th>Netto<br />€</Th>
+              {vatActive && <Th>Umsatz&shy;steuer<br />€</Th>}
+              {vatActive && <Th>Netto<br />€</Th>}
             </tr>
           </thead>
           <tbody>
@@ -99,7 +100,7 @@ async function Umsaetze({ searchParams }: PageProps<"/admin/umsaetze">) {
       </div>
       <p className="text-xs text-slate-500">
         Aufträge und Umsatz zählen am Bestelltag. „Bezahlt“ heißt: Der Auftrag dieses Tages ist inzwischen bezahlt (für die Zahlungsquote).
-        Stornierte Aufträge sind nicht mitgezählt. Netto = bezahlter Betrag ohne Umsatzsteuer.
+        Stornierte Aufträge sind nicht mitgezählt.{vatActive && " Netto = bezahlter Betrag ohne Umsatzsteuer."}
       </p>    </div>
   );
 }
@@ -132,8 +133,8 @@ function Line({ r, first, second, cls }: { r: UmsatzRow; first: string; second: 
       <td className="px-2 py-1.5">{e(r.paid_cents)}</td>
       <td className="px-2 py-1.5">{k.quote ?? <span className="text-slate-300">–</span>}</td>
       <td className="px-2 py-1.5">{n(r.storniert_n)}</td>
-      <td className="px-2 py-1.5">{e(k.vatCents)}</td>
-      <td className="px-2 py-1.5 font-semibold">{e(k.paidNet)}</td>
+      {vatActive && <td className="px-2 py-1.5">{e(k.vatCents)}</td>}
+      {vatActive && <td className="px-2 py-1.5 font-semibold">{e(k.paidNet)}</td>}
     </tr>
   );
 }

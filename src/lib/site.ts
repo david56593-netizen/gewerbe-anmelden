@@ -1,6 +1,6 @@
 /**
  * Name, Firmen- und Kontaktdaten. Die Firmenangaben sind aus dem Grundbuchportal übernommen (gleicher Betreiber,
- * ANNAHME – bitte bestätigen). Leere Angaben erscheinen in Rechtstexten als [Platzhalter].
+ * von David bestätigt). Leere Angaben erscheinen in Rechtstexten als [Platzhalter].
  */
 export const site = {
   name: "gewerbe-anmelden.online",
@@ -15,11 +15,8 @@ export const site = {
     vatId: "",
     managingDirector: "",
     register: "",
-    /**
-     * Umsatzsteuer auf unsere Leistung in Prozent. Der Antrag nennt bisher „inkl. 19 % USt.“.
-     * Beim Grundbuchportal steht hier 0 (Betreiber in Dubai) – mit dem Steuerberater klären.
-     */
-    vatRatePercent: 19,
+    /** Umsatzsteuer auf unsere Leistung in Prozent. 0 = auf Rechnungen, Website und in Mails wird keine MwSt. ausgewiesen (wie beim Grundbuchportal). */
+    vatRatePercent: 0,
   },
   imprint: {
     representative: "",

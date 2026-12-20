@@ -98,7 +98,7 @@ export function bestellbestaetigung(o: MailOrder): RenderedMail {
     greeting: greeting(o),
     blocks: [
       { type: "p", text: `vielen Dank für Ihren Auftrag. Wir haben Ihre Gewerbeanmeldung am ${fmtDateTime(o.createdAt)} Uhr erhalten.` },
-      orderFacts(o, [{ label: "Preis", value: `**${euro(o.priceCents)}** inkl. 19 % USt. (unsere Servicegebühr)` }]),
+      orderFacts(o, [{ label: "Preis", value: `**${euro(o.priceCents)}** (unsere Servicegebühr)` }]),
       { type: "p", text: "Die Gebühr des Gewerbeamts (meist 15 bis 65 €) ist darin nicht enthalten. Das Amt erhebt sie gesondert bei Ihnen." },
       { type: "heading", text: "Bitte bezahlen Sie jetzt" },
       ...payBlocks(o),
