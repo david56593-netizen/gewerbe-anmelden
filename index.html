@@ -255,13 +255,24 @@ footer a{color:var(--ink)}
 <script>
 {
 const RF={einzel:['Einzelunternehmen',49],gbr:['GbR, OHG, KG',69],gmbh:['GmbH, UG',79]};
-const STEPS=['Vorab-Prüfung','Art der Anmeldung','Betriebsinhaber','Betriebsstätte','Prüfen und beauftragen'];
-let S={step:0,d:{rf:'einzel',art:'haupt',grund:'neu',erw:'haupt'}};
-try{const x=JSON.parse(localStorage.getItem('meldeklar')||'null');if(x&&x.d)S=x}catch(e){}
+const STEPS=['Vorab-Prüfung','Art der Anmeldung','Betriebsinhaber','Betrieb','Erlaubnisse','Prüfen und beauftragen'];
+const DEF={rf:'einzel',fuer:'haupt',grund:'neu',neben:'nein',art:[],besch:'keine',gesch:'',nat:'de',oeff:'nein',erl:'nein',hwk:'nein',titelnoetig:'nein',titel:'nein',aufl:'nein'};
+let S={step:0,d:{...DEF}};
+try{const x=JSON.parse(localStorage.getItem('meldeklar')||'null');if(x&&x.d)S={step:x.step|0,d:{...DEF,...x.d}}}catch(e){}
+// Werte aus der ersten Version übernehmen
+if(S.d.art==='haupt'||S.d.art==='zweig'||S.d.art==='unselb'){S.d.fuer=S.d.art;S.d.art=[]}
+if(!Array.isArray(S.d.art))S.d.art=[];
+if(S.d.erw){S.d.neben=S.d.erw==='neben'?'ja':'nein';delete S.d.erw}
+if(S.d.mit){S.d.besch=S.d.mit==='keine'?'keine':'mit';delete S.d.mit}
+if(S.step>=STEPS.length)S.step=0;
 
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rad=(n,v,t,sub)=>`<label class="radio"><input type="radio" name="${n}" id="${n}-${v}" value="${v}" ${S.d[n]===v?'checked':''}><span>${t}${sub?`<i>${sub}</i>`:''}</span></label>`;
+const chk=(n,v,t)=>`<label class="radio"><input type="checkbox" data-arr="${n}" id="${n}-${v}" value="${v}" ${(S.d[n]||[]).includes(v)?'checked':''}><span>${t}</span></label>`;
+const box=(n,t)=>`<label class="radio"><input type="checkbox" name="${n}" id="${n}" ${S.d[n]?'checked':''}><span>${t}</span></label>`;
 const fld=(id,l,type='text',x='')=>`<label class="f" for="${id}">${l}<input id="${id}" name="${id}" type="${type}" value="${esc(S.d[id])}" ${x}></label>`;
+const area=(id,l,x='')=>`<label class="f" for="${id}">${l}<textarea id="${id}" name="${id}" ${x}>${esc(S.d[id])}</textarea></label>`;
+const nr=n=>`<span class="mute" style="font-weight:400">(Feld ${n})</span>`;
 
 const FREI=/arzt|ärzt|anwalt|anwält|steuerberat|architekt|journalist|übersetz|dolmetsch|künstler|schriftsteller|autor|lehrer|dozent|ingenieur|psychotherap|heilpraktik|physiotherap|hebamme|wirtschaftsprüf/i;
 const ERL=[[/makler|immobilien|darlehen|bauträger/i,'Erlaubnis nach § 34c GewO erforderlich.'],[/versicherung/i,'Erlaubnis nach § 34d GewO erforderlich.'],[/finanzanlage|anlagevermitt|anlageberat/i,'Erlaubnis nach § 34f GewO erforderlich.'],[/bewach|security|sicherheitsdienst|türsteher/i,'Erlaubnis nach § 34a GewO erforderlich.'],[/gaststätte|restaurant|\bbar\b|kneipe|imbiss|alkohol|ausschank/i,'Je nach Bundesland Gaststättenerlaubnis erforderlich.'],[/taxi|personenbeförder|fahrdienst|mietwagen/i,'Genehmigung nach dem Personenbeförderungsgesetz erforderlich.'],[/spielhalle|wettbüro|glücksspiel/i,'Erlaubnispflichtige Tätigkeit.']];
@@ -276,30 +287,66 @@ function check(t){
 }
 
 function body(){
- const d=S.d;
- if(S.step===0){const[k,m]=check(d.taet);return `<fieldset><legend>Angemeldete Tätigkeit</legend>
-  <p class="small mute" style="margin:0">Beschreiben Sie die Tätigkeit möglichst genau. Die Angabe wird in Feld 15 des GewA 1 übernommen.</p>
-  <label class="f" for="taet">Tätigkeit<textarea id="taet" name="taet" placeholder="z. B. Onlinehandel mit Fahrradzubehör sowie Reparatur von Fahrrädern">${esc(d.taet)}</textarea></label>
+ const d=S.d,firma=d.rf!=='einzel',zweig=d.fuer==='zweig'||d.fuer==='unselb';
+ if(S.step===0){const[k,m]=check(d.taet);return `<fieldset><legend>Angemeldete Tätigkeit ${nr(18)}</legend>
+  <p class="small mute" style="margin:0">Beschreiben Sie die Tätigkeit möglichst genau, z. B. „Herstellung von Möbeln“ oder „Großhandel mit Lebensmitteln“. Bei mehreren Tätigkeiten nennen Sie den Schwerpunkt zuerst.</p>
+  ${area('taet','Tätigkeit','placeholder="z. B. Onlinehandel mit Fahrradzubehör sowie Reparatur von Fahrrädern"')}
   <div class="hint ${k}" id="hint" aria-live="polite">${m}</div></fieldset>`}
  if(S.step===1)return `<fieldset><legend>Rechtsform</legend>${rad('rf','einzel','Einzelunternehmen')}${rad('rf','gbr','GbR, OHG oder KG','mehrere Gesellschafter')}${rad('rf','gmbh','GmbH oder UG','im Handelsregister eingetragen')}</fieldset>
-  <fieldset><legend>Die Anmeldung wird erstattet für</legend>${rad('art','haupt','eine Hauptniederlassung')}${rad('art','zweig','eine Zweigniederlassung')}${rad('art','unselb','eine unselbständige Zweigstelle')}</fieldset>
-  <fieldset><legend>Grund der Anmeldung</legend>${rad('grund','neu','Neuerrichtung')}${rad('grund','ueber','Übernahme','Kauf, Pacht oder Erbfolge')}${rad('grund','umzug','Zuzug aus einem anderen Meldebezirk')}${rad('grund','form','Wechsel der Rechtsform')}</fieldset>
-  <fieldset><legend>Art des Betriebs</legend>${rad('erw','haupt','Haupterwerb')}${rad('erw','neben','Nebenerwerb')}</fieldset>`;
- if(S.step===2)return `<fieldset><legend>Angaben zur Person</legend><p class="small mute" style="margin:0">Bitte wie im Ausweisdokument angeben.</p>
-  <div class="g2">${fld('vn','Vorname','text','autocomplete="given-name"')}${fld('nn','Familienname','text','autocomplete="family-name"')}${fld('geb','Geburtsdatum','date','autocomplete="bday"')}${fld('gebort','Geburtsort')}${fld('nat','Staatsangehörigkeit','text','placeholder="deutsch"')}${fld('tel','Telefon','tel','autocomplete="tel"')}</div>
-  ${fld('wohn','Wohnanschrift','text','autocomplete="street-address" placeholder="Straße, Hausnummer, PLZ, Ort"')}
-  ${fld('mail','E-Mail-Adresse','email','autocomplete="email"')}
-  ${d.rf==='gmbh'?fld('hr','Registergericht und Nummer','text','placeholder="Amtsgericht …, HRB …"'):''}</fieldset>`;
- if(S.step===3)return `<fieldset><legend>Angaben zur Betriebsstätte</legend>
-  ${fld('fname','Geschäftsbezeichnung (falls vorhanden)')}
-  ${fld('badr','Anschrift der Betriebsstätte','text','placeholder="Straße, Hausnummer, PLZ, Ort"')}
+  <fieldset><legend>Die Anmeldung wird erstattet für</legend>${rad('fuer','haupt','eine Hauptniederlassung')}${rad('fuer','zweig','eine Zweigniederlassung')}${rad('fuer','unselb','eine unselbständige Zweigstelle')}${rad('fuer','reise','ein Reisegewerbe')}</fieldset>
+  <fieldset><legend>Grund der Anmeldung ${nr(25)}</legend>${rad('grund','neu','Neugründung')}${rad('grund','ueber','Übernahme','Erbfolge, Kauf oder Pacht')}${rad('grund','umzug','Verlegung aus einem anderen Meldebezirk')}${rad('grund','form','Wechsel der Rechtsform')}${rad('grund','gesell','Gesellschaftereintritt')}${rad('grund','umwand','Übergang nach dem Umwandlungsgesetz','z. B. Verschmelzung, Spaltung')}</fieldset>
+  <fieldset><legend>Wird die Tätigkeit (vorerst) im Nebenerwerb betrieben? ${nr(19)}</legend>${rad('neben','nein','Nein, Haupterwerb')}${rad('neben','ja','Ja, Nebenerwerb')}</fieldset>
+  <fieldset><legend>Art des Betriebs ${nr(21)}</legend><p class="small mute" style="margin:0">Mehrfachauswahl möglich.</p>${chk('art','ind','Industrie')}${chk('art','hw','Handwerk')}${chk('art','handel','Handel')}${chk('art','sonst','Sonstiges', 'z. B. Dienstleistung')}</fieldset>
+  <fieldset><legend>Beginn und Beschäftigte ${nr('20 und 22')}</legend>
+   ${fld('start','Datum des Beginns der Tätigkeit','date')}
+   <div class="q" style="margin-top:14px;font-weight:600">Zahl der tätigen Personen ohne Inhaber, einschließlich Aushilfen</div>
+   ${rad('besch','keine','keine')}${rad('besch','mit','mit Beschäftigten')}
+   ${d.besch==='mit'?`<div class="g2">${fld('vz','Vollzeit','number','min="0" inputmode="numeric"')}${fld('tz','Teilzeit','number','min="0" inputmode="numeric"')}</div>`:''}</fieldset>`;
+ if(S.step===2)return `${firma?`<fieldset><legend>Angaben zum Unternehmen ${nr('1, 2, 12, 13')}</legend>
+   ${area('regname','Eingetragener Name mit Rechtsform','placeholder="z. B. Muster GmbH. Bei nicht eingetragener GbR: Name der GbR und weitere geschäftsführende Gesellschafter"')}
+   ${fld('regnr','Registergericht und Nummer','text','placeholder="z. B. Amtsgericht Köln, HRB 12345"')}
+   ${fld('anzgf',d.rf==='gmbh'?'Zahl der gesetzlichen Vertreter (Geschäftsführer)':'Zahl der geschäftsführenden Gesellschafter','number','min="1" inputmode="numeric"')}
+   <div class="q" style="margin-top:14px;font-weight:600">Liegt eine Beteiligung der öffentlichen Hand vor?</div>${rad('oeff','nein','nein')}${rad('oeff','ja','ja')}${rad('oeff','unb','nicht bekannt')}
+   <p class="small mute">Für jeden weiteren geschäftsführenden Gesellschafter bzw. gesetzlichen Vertreter ist ein eigener Vordruck nötig. Wir fordern die Angaben nach dem Auftrag an.</p></fieldset>`:''}
+  <fieldset><legend>${firma?'Angaben zur Person (Gesellschafter bzw. gesetzlicher Vertreter)':'Angaben zur Person'} ${nr('4 bis 11')}</legend><p class="small mute" style="margin:0">Bitte wie im Ausweisdokument angeben.</p>
+  <div class="g2">${fld('nn','Name','text','autocomplete="family-name"')}${fld('vn','Vornamen','text','autocomplete="given-name"')}</div>
+  <div class="q" style="margin-top:14px;font-weight:600">Geschlecht (laut Geburtsurkunde)</div>${rad('gesch','m','männlich')}${rad('gesch','w','weiblich')}${rad('gesch','d','divers')}${rad('gesch','o','ohne Angabe')}
+  <div class="g2">${fld('gebname','Geburtsname (nur wenn abweichend)')}${fld('geb','Geburtsdatum','date','autocomplete="bday"')}</div>
+  ${fld('gebort','Geburtsort und -land','text','placeholder="z. B. Köln, Deutschland"')}
+  <div class="q" style="margin-top:14px;font-weight:600">Staatsangehörigkeit</div>${rad('nat','de','deutsch')}${rad('nat','andere','andere')}
+  ${d.nat==='andere'?fld('natand','Welche Staatsangehörigkeit(en)?'):''}
+  ${area('wohn','Anschrift der Wohnung (Straße, Hausnummer, PLZ, Ort)','autocomplete="street-address"')}
+  <div class="g2">${fld('tel','Telefon','tel','autocomplete="tel"')}${fld('mail','E-Mail-Adresse','email','autocomplete="email"')}</div>
+  ${fld('web','Internetadresse (optional)','url')}</fieldset>`;
+ if(S.step===3)return `<fieldset><legend>Betriebsstätte ${nr('3 und 15')}</legend>
+  ${fld('fname','Name des Geschäfts, falls abweichend (Geschäftsbezeichnung)','text','placeholder="z. B. Friseur Haargenau"')}
+  ${area('badr','Anschrift der Betriebsstätte (Straße, Hausnummer, PLZ, Ort)')}
   <p class="small mute" style="margin:6px 0 0">Aus dieser Anschrift wird das zuständige Gewerbeamt ermittelt.</p>
-  <div class="g2">${fld('start','Beginn der Tätigkeit','date')}<label class="f" for="mit">Anzahl Beschäftigte<select id="mit" name="mit">${['keine','1 bis 5','6 bis 20','mehr als 20'].map(v=>`<option ${d.mit===v?'selected':''}>${v}</option>`).join('')}</select></label></div></fieldset>`;
+  <div class="g2">${fld('btel','Telefon der Betriebsstätte','tel')}${fld('bmail','E-Mail der Betriebsstätte','email')}</div>
+  ${fld('bweb','Internetadresse (optional)','url')}</fieldset>
+  ${zweig?`<fieldset><legend>Hauptniederlassung ${nr('14 und 16')}</legend>${area('hadr','Anschrift der Hauptniederlassung')}${fld('htel','Telefon, E-Mail der Hauptniederlassung')}${fld('vertreter','Vertretungsberechtigte Person / Betriebsleiter (Name, Vornamen)')}</fieldset>`:''}
+  ${d.grund==='umzug'?`<fieldset><legend>Frühere Betriebsstätte ${nr(17)}</legend>${area('fadr','Anschrift der früheren Betriebsstätte')}${fld('ftel','Telefon, E-Mail der früheren Betriebsstätte')}</fieldset>`:''}
+  ${d.grund!=='neu'?`<fieldset><legend>Bisheriger Betrieb ${nr('26 und 27')}</legend>
+   ${fld('frueher','Name des früheren Gewerbetreibenden oder früherer Firmenname')}
+   ${S.d.uvtnb?'':fld('uvt','Bisheriger Unfallversicherungsträger (Berufsgenossenschaft)')}${box('uvtnb','nicht bekannt')}
+   ${S.d.unrnb?'':fld('unr','Bisherige Unternehmensnummer')}${box('unrnb','nicht bekannt')}</fieldset>`:''}`;
+ if(S.step===4)return `<fieldset><legend>Liegt eine Erlaubnis vor? ${nr(28)}</legend><p class="small mute" style="margin:0">Nur bei erlaubnispflichtigen Tätigkeiten, z. B. Makler (§ 34c), Versicherungsvermittlung (§ 34d), Bewachung (§ 34a), Gaststätte.</p>
+   ${rad('erl','nein','nein, nicht erforderlich oder noch nicht erteilt')}${rad('erl','ja','ja')}
+   ${d.erl==='ja'?fld('erltxt','Ausstellungsdatum und erteilende Behörde'):''}</fieldset>
+  ${(d.art||[]).includes('hw')?`<fieldset><legend>Liegt eine Handwerkskarte vor? ${nr(29)}</legend><p class="small mute" style="margin:0">Nur für zulassungspflichtige Handwerke (Anlage A der Handwerksordnung).</p>
+   ${rad('hwk','nein','nein')}${rad('hwk','ja','ja')}${d.hwk==='ja'?fld('hwktxt','Ausstellungsdatum und Name der Handwerkskammer'):''}</fieldset>`:''}
+  ${d.nat==='andere'?`<fieldset><legend>Aufenthaltstitel ${nr('30 und 31')}</legend>
+   <div class="q" style="font-weight:600">Benötigen Sie einen Aufenthaltstitel? (z. B. nicht bei EU-, EWR- und Schweizer Staatsangehörigen)</div>${rad('titelnoetig','nein','nein')}${rad('titelnoetig','ja','ja')}
+   ${d.titelnoetig==='ja'?`<div class="q" style="margin-top:14px;font-weight:600">Liegt ein Aufenthaltstitel vor?</div>${rad('titel','nein','nein')}${rad('titel','ja','ja')}${d.titel==='ja'?fld('titeltxt','Ausstellungsdatum und erteilende Behörde'):''}
+   <div class="q" style="margin-top:14px;font-weight:600">Enthält der Aufenthaltstitel eine Auflage zur Erwerbstätigkeit?</div>${rad('aufl','nein','nein')}${rad('aufl','ja','ja')}${d.aufl==='ja'?fld('afltxt','Angabe der Auflage und/oder Beschränkung'):''}`:''}</fieldset>`:''}
+  <div class="hint">Hinweis: Die Anzeige berechtigt nicht zum Beginn, wenn noch eine Erlaubnis oder eine Eintragung in die Handwerksrolle nötig ist.</div>`;
  const gb=RF[d.rf][1];
- const rows=[['Tätigkeit',d.taet],['Rechtsform',RF[d.rf][0]],['Grund',{neu:'Neuerrichtung',ueber:'Übernahme',umzug:'Zuzug',form:'Wechsel der Rechtsform'}[d.grund]],['Inhaber',[d.vn,d.nn].filter(Boolean).join(' ')],['Wohnanschrift',d.wohn],['Betriebsstätte',d.badr],['Beginn',d.start?new Date(d.start+'T12:00').toLocaleDateString('de-DE'):'']];
+ const rows=[['Tätigkeit',d.taet],['Rechtsform',RF[d.rf][0]],['Grund',{neu:'Neugründung',ueber:'Übernahme',umzug:'Verlegung',form:'Wechsel der Rechtsform',gesell:'Gesellschaftereintritt',umwand:'Umwandlung'}[d.grund]],['Beginn',d.start?new Date(d.start+'T12:00').toLocaleDateString('de-DE'):''],['Name',[d.vn,d.nn].filter(Boolean).join(' ')],['Geburtsdatum',d.geb?new Date(d.geb+'T12:00').toLocaleDateString('de-DE'):''],['Geburtsort',d.gebort],['Wohnanschrift',d.wohn],['Betriebsstätte',d.badr],['E-Mail',d.mail]];
  const miss=rows.filter(r=>!r[1]).map(r=>r[0]);
- return `<fieldset><legend>Zusammenfassung</legend><table>${rows.map(([a,b])=>`<tr><th scope="row" style="width:35%">${a}</th><td>${b?esc(b):'<span style="color:var(--warn)">fehlt</span>'}</td></tr>`).join('')}</table>
-  ${miss.length?`<div class="hint warn">Bitte ergänzen: ${miss.join(', ')}.</div>`:''}</fieldset>
+ return `<fieldset><legend>Zusammenfassung</legend><table>${rows.map(([a,b])=>`<tr><th scope="row" style="width:35%">${a}</th><td style="white-space:pre-line">${b?esc(b):'<span style="color:var(--warn)">fehlt</span>'}</td></tr>`).join('')}</table>
+  ${miss.length?`<div class="hint warn">Bitte ergänzen: ${miss.join(', ')}.</div>`:''}
+  <button type="button" class="btn sec" id="pdfbtn" style="margin-top:12px">Ausgefüllten Vordruck GewA 1 ansehen (PDF)</button>
+  <p class="small" id="pdfmsg" aria-live="polite"></p><div id="pdfview"></div></fieldset>
   <fieldset><legend>Kosten</legend><table><tr><td>Servicegebühr gewerbe-anmelden.online (inkl. 19 % USt.)</td><td><b>${gb},00 €</b></td></tr><tr><td>Gebühr des Gewerbeamts, wird vom Amt gesondert erhoben</td><td>ca. 15–65 €</td></tr></table>
   <label class="consent" for="ok1"><input type="checkbox" id="ok1" name="ok1" ${d.ok1?'checked':''}><span>Mir ist bekannt, dass gewerbe-anmelden.online ein privater Dienstleister und keine Behörde ist und dass ich mein Gewerbe auch selbst ohne Servicegebühr beim Gewerbeamt anmelden kann.</span></label>
   <p class="small mute">Entwurf: Bezahlung und Einreichung sind in dieser Vorschau noch nicht angeschlossen.</p></fieldset>`;
@@ -313,15 +360,39 @@ function render(){
 function save(){try{localStorage.setItem('meldeklar',JSON.stringify(S))}catch(e){}window.claude?.hot?.snapshot?.(()=>S)}
 function route(){document.body.classList.toggle('form',location.hash==='#antrag');if(location.hash==='#antrag')scrollTo(0,0)}
 
+let lib=null;
+const loadLib=()=>lib||(lib=Promise.all([
+ window.PDFLib?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js';s.onload=ok;s.onerror=no;document.head.append(s)}),
+ window.fillGewA1?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='gewa1.js';s.onload=ok;s.onerror=no;document.head.append(s)})
+]));
+let lastUrl=null;
+async function makePdf(){
+ const m=document.getElementById('pdfmsg'),v=document.getElementById('pdfview');
+ m.textContent='Vordruck wird erstellt …';
+ try{
+  await loadLib();
+  const bytes=await fetch('gewa1.pdf').then(r=>{if(!r.ok)throw new Error('Vordruck nicht gefunden');return r.arrayBuffer()});
+  const out=await window.fillGewA1(bytes,S.d,window.PDFLib);
+  if(lastUrl)URL.revokeObjectURL(lastUrl);
+  lastUrl=URL.createObjectURL(new Blob([out],{type:'application/pdf'}));
+  m.innerHTML='';const a=document.createElement('a');a.href=lastUrl;a.download='GewA1-Entwurf.pdf';a.textContent='PDF herunterladen';m.append('Vordruck erstellt. ',a);
+  v.innerHTML='';const f=document.createElement('iframe');f.src=lastUrl;f.title='Vorschau GewA 1';f.style.cssText='width:100%;height:640px;border:1px solid var(--line);margin-top:8px';v.append(f);
+ }catch(e){m.textContent='Der Vordruck konnte nicht erstellt werden: '+e.message}
+}
+
 const W=document.getElementById('wiz');
-W.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(!g)return;S.step=+g.dataset.go;save();render();document.getElementById('ah').scrollIntoView()});
-W.addEventListener('input',e=>{const t=e.target;if(!t.name)return;S.d[t.name]=t.type==='checkbox'?t.checked:t.value;save();
- if(t.name==='taet'){const[k,m]=check(t.value),h=document.getElementById('hint');h.className='hint '+k;h.textContent=m}});
-W.addEventListener('change',e=>{if(e.target.type==='radio'){S.d[e.target.name]=e.target.value;save()}});
+const rerender=new Set(['rf','fuer','grund','besch','nat','erl','hwk','titelnoetig','titel','aufl','uvtnb','unrnb']);
+W.addEventListener('click',e=>{if(e.target.id==='pdfbtn'){makePdf();return}const g=e.target.closest('[data-go]');if(!g)return;S.step=+g.dataset.go;save();render();document.getElementById('ah').scrollIntoView()});
+W.addEventListener('input',e=>{const t=e.target;if(t.dataset.arr||t.type==='radio')return;if(!t.name)return;S.d[t.name]=t.type==='checkbox'?t.checked:t.value;save();
+ if(t.name==='taet'){const[k,m]=check(t.value),h=document.getElementById('hint');h.className='hint '+k;h.textContent=m}
+ if(rerender.has(t.name))render()});
+W.addEventListener('change',e=>{const t=e.target;
+ if(t.dataset.arr){const a=new Set(S.d[t.dataset.arr]||[]);t.checked?a.add(t.value):a.delete(t.value);S.d[t.dataset.arr]=[...a];save();return}
+ if(t.type==='radio'){S.d[t.name]=t.value;save();if(rerender.has(t.name)){const y=scrollY;render();scrollTo(0,y);document.getElementById(t.id)?.focus()}}});
 W.addEventListener('submit',e=>{e.preventDefault();const m=document.getElementById('msg');m.textContent=S.d.ok1?'In der fertigen Seite folgt hier die Bezahlung. In diesem Entwurf wird nichts gesendet.':'Bitte bestätigen Sie zuerst den Hinweis oben.'});
 addEventListener('hashchange',route);
 
-const start=d=>{if(d&&d.d)S=d;render();route()};
+const start=x=>{if(x&&x.d)S={step:x.step|0,d:{...DEF,...x.d}};render();route()};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
 }
 </script>
