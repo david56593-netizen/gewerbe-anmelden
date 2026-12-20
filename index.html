@@ -245,7 +245,7 @@ footer a{color:var(--ink)}
 
   <div class="box">
    <p><b>Hinweis: Privater Antragsservice, kein Angebot einer Behörde.</b></p>
-   <p>gewerbe-anmelden.online bereitet Ihre Gewerbeanmeldung anhand Ihrer Angaben vor und reicht sie in Ihrem Auftrag beim zuständigen Gewerbeamt ein. Dafür berechnen wir eine Servicegebühr ab 49 € (inkl. USt.). Die Gebühr des Amts kommt hinzu.</p>
+   <p>gewerbe-anmelden.online bereitet Ihre Gewerbeanmeldung anhand Ihrer Angaben vor und reicht sie in Ihrem Auftrag beim zuständigen Gewerbeamt ein. Dafür berechnen wir eine Servicegebühr ab 49 €. Die Gebühr des Amts kommt hinzu.</p>
    <p>Die Anmeldung ist auch direkt beim Gewerbeamt möglich, häufig online über das Serviceportal Ihrer Gemeinde. Allgemeine Informationen bietet das <a href="https://www.existenzgruender.de/" rel="noopener">Existenzgründungsportal des Bundes</a>.</p>
   </div>
 
@@ -307,7 +307,7 @@ footer a{color:var(--ink)}
     <tr><td>GmbH, UG</td><td>79 €</td></tr>
    </tbody>
   </table>
-  <p class="small mute">Alle Servicegebühren inkl. 19 % USt. Die Gebühr des Amts richtet sich nach der Gebührensatzung der Gemeinde. Die Spanne ist ein Erfahrungswert.</p>
+  <p class="small mute">Die Gebühr des Amts richtet sich nach der Gebührensatzung der Gemeinde. Die Spanne ist ein Erfahrungswert.</p>
 
   <h2 id="fristen">Fristen und Bußgelder</h2>
   <p>Die Anzeige ist gleichzeitig mit dem Beginn der Tätigkeit zu erstatten (§ 14 Abs. 1 GewO). Eine unterlassene oder verspätete Anzeige ist eine Ordnungswidrigkeit und kann nach § 146 GewO mit einer Geldbuße bis zu 1.000 € geahndet werden.</p>
@@ -338,7 +338,7 @@ footer a{color:var(--ink)}
    <div class="in">
     <dl>
      <dt>Formular</dt><dd>GewA 1</dd>
-     <dt>Servicegebühr</dt><dd>ab 49 € inkl. USt.</dd>
+     <dt>Servicegebühr</dt><dd>ab 49 €</dd>
      <dt>Gebühr des Amts</dt><dd>ca. 15–65 €, separat</dd>
      <dt>Dauer</dt><dd>ca. 10 Minuten</dd>
     </dl>
@@ -468,8 +468,8 @@ function body(){
    ${box('idlater','Ich lege meinen Ausweis später selbst beim Amt vor')}
    ${d.idlater?'':`<label class="drop" for="idfile"><input type="file" id="idfile" accept=".pdf,.jpg,.jpeg,.png,image/*" capture="environment"><b>Datei auswählen oder Foto aufnehmen</b><span id="idname">${idFile?esc(idFile.name):'oder Datei hierher ziehen'}</span></label>${er('idfile')}`}</fieldset>
   <fieldset><legend>Auftrag</legend>
-   <table><tr><td>Servicegebühr gewerbe-anmelden.online (inkl. 19 % USt.)</td><td><b>${pr},00 €</b></td></tr><tr><td>Gebühr des Gewerbeamts, wird vom Amt gesondert erhoben</td><td>ca. 15–65 €</td></tr></table>
-   <div class="${err.agb?'bad':''}">${box('agb',`Ich akzeptiere die AGB und beauftrage gewerbe-anmelden.online mit meiner Gewerbeanmeldung zum Preis von ${pr},00 € inkl. USt. Die Widerrufsbelehrung habe ich gelesen.`)}${er('agb')}</div>
+   <table><tr><td>Servicegebühr gewerbe-anmelden.online</td><td><b>${pr},00 €</b></td></tr><tr><td>Gebühr des Gewerbeamts, wird vom Amt gesondert erhoben</td><td>ca. 15–65 €</td></tr></table>
+   <div class="${err.agb?'bad':''}">${box('agb',`Ich akzeptiere die AGB und beauftrage gewerbe-anmelden.online mit meiner Gewerbeanmeldung zum Preis von ${pr},00 €. Die Widerrufsbelehrung habe ich gelesen.`)}${er('agb')}</div>
    <div class="${err.wid?'bad':''}">${box('wid','Ich möchte, dass Sie sofort beginnen. Mir ist bekannt, dass mein Widerrufsrecht erlischt, sobald der Auftrag vollständig ausgeführt ist (§ 356 Abs. 4 BGB).')}${er('wid')}</div>
    <p class="small mute">Entwurf: Bezahlung und Einreichung sind in dieser Vorschau noch nicht angeschlossen.</p>
    <p class="pvhint">gewerbe-anmelden.online ist ein privater Service mit Servicegebühr und keine Behörde.</p></fieldset>`;
