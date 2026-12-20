@@ -48,6 +48,7 @@ header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px so
 #info h2{font-size:22px;font-weight:700;padding-bottom:10px;border-bottom:2px solid var(--acc);letter-spacing:-.01em}
 #info h3{font-size:17px}
 #info p,#info li{max-width:none}
+#antrag .empw{display:grid;gap:0}
 #info table{table-layout:fixed}#info th,#info td{overflow-wrap:anywhere;hyphens:auto}
 @media(max-width:600px){#info table{font-size:14px}#info th,#info td{padding:6px 8px}}
 #info .box{border-left:4px solid var(--acc);background:light-dark(#f2f4f7,#1c2026);border-radius:0 4px 4px 0;padding:16px 20px}
@@ -410,7 +411,7 @@ if(S.step>=STEPS.length)S.step=0;
 // Nur zum Testen: ?test=1 füllt alle Felder mit Beispieldaten
 if(new URLSearchParams(location.search).get('test')==='1')S={step:0,d:{...DEF,fuer:'haupt',grund:'neu',rf:'einzel',oeff:'nein',nn:'Mustermann',vn:'Max',gesch:'m',gebT:'03',gebM:'07',gebJ:'1985',gebort:'Köln, Deutschland',nat:'de',
  w_str:'Teststraße',w_nr:'12',w_plz:'50667',w_ort:'Köln',w_pre:'+49',w_tel:'151 23456789',w_mail:'test@example.com',same:true,
- taet:'Online-Handel mit Bekleidung und Accessoires',neben:'nein',begT:'01',begM:'02',begJ:String(new Date().getFullYear()+1),art:'handel',vz:'0',tz:'0',agb:true,wid:true,idlater:true}};
+ taet:'Online-Handel mit Bekleidung und Accessoires',neben:'nein',begT:'01',begM:'02',begJ:String(new Date().getFullYear()+1),art:'handel',vz:'0',tz:'0',vzs:'0',tzs:'0',agb:true,wid:true,idlater:true}};
 
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const er=n=>err[n]&&err[n]!==true?`<span class="err" id="${n}-err">${err[n]}</span>`:'';
@@ -422,6 +423,9 @@ const fld=(id,l,type='text',x='',help='')=>`<label class="f${err[id]?' bad':''}"
 const area=(id,l,x='',help='')=>`<label class="f${err[id]?' bad':''}" for="${id}">${lt(l)}<textarea id="${id}" name="${id}" ${x}>${esc(S.d[id])}</textarea>${fe(id,help)}</label>`;
 const grp=(n,l,inner,help='')=>`<div class="grp${err[n]?' bad':''}"><div class="gl">${l}</div>${help?`<small class="help">${help}</small>`:''}<div class="${inner.includes('<i>')?'col':'row'}">${inner}</div>${er(n)}</div>`;
 const adr=(p,l)=>`<div class="adr">${fld(p+'_str','Straße','text','autocomplete="address-line1"')}${fld(p+'_nr','Hausnr.','text','inputmode="text"')}${fld(p+'_plz','Postleitzahl','text','inputmode="numeric" maxlength="5"')}${fld(p+'_ort','Ort')}</div>`;
+// Beschäftigte: Auswahl 0 bis 10, bei „mehr als 10“ ein Zahlenfeld
+const empSel=n=>S.d[n+'s']||(+S.d[n]>10?'mehr':String(S.d[n]||'0'));
+const emp=(n,l)=>{const v=empSel(n);return `<div class="empw"><label class="f" for="${n}s">${lt(l)}<select id="${n}s" name="${n}s">${[...Array(11).keys()].map(i=>`<option value="${i}" ${v===String(i)?'selected':''}>${i}</option>`).join('')}<option value="mehr" ${v==='mehr'?'selected':''}>mehr als 10</option></select><span class="err hl"></span></label>${v==='mehr'?fld(n,'Anzahl '+l,'text','inputmode="numeric" maxlength="4" placeholder="z. B. 14"'):''}</div>`};
 const tel=p=>`<div class="g2"><label class="f${err[p+'_tel']?' bad':''}" for="${p}_tel">${lt('Telefonnummer (optional)')}<span class="telrow"><select id="${p}_pre" name="${p}_pre" aria-label="Ländervorwahl">${PRE.map(x=>`<option ${S.d[p+'_pre']===x?'selected':''}>${x}</option>`).join('')}</select><input id="${p}_tel" name="${p}_tel" type="tel" inputmode="tel" value="${esc(S.d[p+'_tel'])}" placeholder="z. B. 151 23456789"></span>${fe(p+'_tel')}</label>${fld(p+'_mail','E-Mail-Adresse','email','autocomplete="email"')}</div>`;
 const date3=(p,l,help)=>`<div class="grp dgrp${err[p]?' dbad':''}"><div class="gl">${l}</div>${help?`<small class="help">${help}</small>`:''}<div class="d3">${fld(p+'T','Tag','text','inputmode="numeric" maxlength="2"')}${fld(p+'M','Monat','text','inputmode="numeric" maxlength="2"')}${fld(p+'J','Jahr','text','inputmode="numeric" maxlength="4"')}</div>${er(p)}</div>`;
 
@@ -472,7 +476,7 @@ function body(){
   ${date3('beg','Beginn der Tätigkeit','')}
   ${grp('art','Art des Betriebs',rad('art','ind','Industrie')+rad('art','hw','Handwerk')+rad('art','handel','Handel')+rad('art','sonst','Sonstiges','z. B. Dienstleistungen'))}
   <div class="gl" style="margin-top:14px">Beschäftigte bei Beginn</div><small class="help">Inklusive Aushilfen und mitarbeitender Ehe- oder Lebenspartner, ohne Sie selbst. 0, wenn niemand.</small>
-  <div class="g2">${fld('vz','Vollzeit','text','inputmode="numeric"')}${fld('tz','Teilzeit','text','inputmode="numeric"')}</div></fieldset>
+  <div class="g2">${emp('vz','Vollzeit')}${emp('tz','Teilzeit')}</div></fieldset>
   ${d.grund&&d.grund!=='neu'?`<fieldset><legend>Bisheriger Betrieb</legend>
    ${fld('frueher','Name des früheren Inhabers oder bisheriger Firmenname')}
    ${d.uvtnb?'':fld('uvt','Bisherige Berufsgenossenschaft (Unfallversicherung)')}${box('uvtnb','nicht bekannt')}
@@ -565,7 +569,7 @@ function validate(){
   need('neben','Bitte wählen Sie, ob Sie die Tätigkeit im Nebenerwerb ausüben.');
   checkDate('beg','beg');
   need('art','Bitte wählen Sie die Art des Betriebs. Für Dienstleistungen „Sonstiges“.');
-  for(const n of ['vz','tz'])if(v(n)&&!/^\d{1,4}$/.test(v(n)))err[n]='Bitte nur eine ganze Zahl eingeben, z. B. 0 oder 2.'}
+  for(const n of ['vz','tz'])if(empSel(n)==='mehr'){if(!v(n))err[n]='Bitte geben Sie die genaue Anzahl ein.';else if(!/^\d{1,4}$/.test(v(n)))err[n]='Bitte nur eine ganze Zahl eingeben, z. B. 14.';else if(+v(n)<=10)err[n]='Bei mehr als 10 bitte eine Zahl ab 11 eingeben, sonst oben direkt auswählen.'}else if(!S.d[n])S.d[n]=empSel(n)}
  if(S.step===5){
   if(!sig)err.sig='Bitte unterschreiben Sie im Feld oben mit Maus oder Finger.';
   if(!d.agb)err.agb='Bitte akzeptieren Sie die AGB, damit wir den Auftrag annehmen können.';
@@ -641,6 +645,7 @@ W.addEventListener('input',e=>{const t=e.target;if(t.type==='radio'||t.type==='f
  if(rerender.has(t.name)){const y=scrollY;render();scrollTo(0,y);document.getElementById(t.id)?.focus()}});
 W.addEventListener('change',e=>{const t=e.target;
  if(t.id==='idfile'){const f=t.files[0];if(f&&f.size>10*1024*1024){err.idfile='Die Datei ist größer als 10 MB.';idFile=null}else{delete err.idfile;idFile=f||null}document.getElementById('idname').textContent=idFile?idFile.name:'oder Datei hierher ziehen';return}
+ if(t.name==='vzs'||t.name==='tzs'){const n=t.name[0]+'z';S.d[t.name]=t.value;S.d[n]=t.value==='mehr'?'':t.value;delete err[n];save();const y=scrollY;render();scrollTo(0,y);(document.getElementById(t.value==='mehr'?n:t.id))?.focus();return}
  if(t.tagName==='SELECT'&&t.name){S.d[t.name]=t.value;delete err[t.name];save();if(rerender.has(t.name))render();return}
  if(t.type==='radio'){S.d[t.name]=t.value;delete err[t.name];save();const y=scrollY;render();scrollTo(0,y);document.getElementById(t.id)?.focus()}});
 W.addEventListener('dragover',e=>{if(e.target.closest('.drop'))e.preventDefault()});
