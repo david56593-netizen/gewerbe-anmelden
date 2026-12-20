@@ -181,6 +181,25 @@ body.form .private{font-size:13px;padding:6px 16px;text-align:center;border-bott
 .lg2{font-size:12px;font-weight:600;color:#4f86c6;letter-spacing:.03em}
 .brand .lg1{font-size:19px}
 
+/* Raster und Fehler */
+#antrag{--err:light-dark(#c62828,#ff6b6b)}
+#antrag label.f{display:grid;grid-template-rows:auto auto auto;align-content:start;row-gap:0}
+#antrag label.f .lt{display:block;align-self:end}
+#antrag label.f input,#antrag label.f select,#antrag label.f textarea,#antrag label.f .telrow{margin-top:8px}
+#antrag .telrow input,#antrag .telrow select{margin-top:0!important}
+#antrag .err{display:block;min-height:20px;padding-top:4px;font-size:13px;font-weight:500;line-height:1.3;color:var(--err)}
+#antrag .err:empty::before{content:"\00a0"}
+#antrag label.f{margin-top:12px}
+#antrag .g2,#antrag .adr,#antrag .d3{display:grid;grid-template-rows:auto auto auto;align-items:stretch}
+#antrag .g2>label.f,#antrag .adr>label.f,#antrag .d3>label.f{grid-row:span 3;grid-template-rows:subgrid}
+#antrag .g2{grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0 16px}
+#antrag .bad input,#antrag .bad select,#antrag .bad textarea{border-bottom-color:var(--err)!important;background-color:light-dark(#fdf1f1,#2a1717)!important}
+#antrag .grp .err{min-height:0}
+#antrag .grp.bad .gl{color:var(--err)}
+.alert{border-left:4px solid var(--err,#c62828);background:light-dark(#fdf1f1,#2a1717);padding:12px 16px;margin:4px 0 28px;font-size:14px;color:var(--ink)}
+.alert b{color:var(--err,#c62828)}
+#antrag .badsig{border:2px solid var(--err)}
+
 footer{border-top:1px solid var(--line);background:var(--soft)}
 footer .bar{align-items:flex-start;padding-block:24px;font-size:15px}
 footer .bar div{flex:1 1 220px}
@@ -366,11 +385,13 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const er=n=>err[n]?`<span class="err">${err[n]}</span>`:'';
 const rad=(n,v,t,sub)=>`<label class="radio"><input type="radio" name="${n}" id="${n}-${v}" value="${v}" ${S.d[n]===v?'checked':''}><span>${t}${sub?`<i>${sub}</i>`:''}</span></label>`;
 const box=(n,t)=>`<label class="radio"><input type="checkbox" name="${n}" id="${n}" ${S.d[n]?'checked':''}><span>${t}</span></label>`;
-const fld=(id,l,type='text',x='',help='')=>`<label class="f${err[id]?' bad':''}" for="${id}">${l}${help?`<small class="help">${help}</small>`:''}<input id="${id}" name="${id}" type="${type}" value="${esc(S.d[id])}" ${x}>${er(id)}</label>`;
-const area=(id,l,x='',help='')=>`<label class="f${err[id]?' bad':''}" for="${id}">${l}${help?`<small class="help">${help}</small>`:''}<textarea id="${id}" name="${id}" ${x}>${esc(S.d[id])}</textarea>${er(id)}</label>`;
+const fe=id=>`<span class="err" id="${id}-err">${err[id]||''}</span>`;
+const lt=(l,help)=>`<span class="lt">${l}${help?`<small class="help">${help}</small>`:''}</span>`;
+const fld=(id,l,type='text',x='',help='')=>`<label class="f${err[id]?' bad':''}" for="${id}">${lt(l,help)}<input id="${id}" name="${id}" type="${type}" value="${esc(S.d[id])}" ${x} ${err[id]?`aria-invalid="true" aria-describedby="${id}-err"`:''}>${fe(id)}</label>`;
+const area=(id,l,x='',help='')=>`<label class="f${err[id]?' bad':''}" for="${id}">${lt(l,help)}<textarea id="${id}" name="${id}" ${x}>${esc(S.d[id])}</textarea>${fe(id)}</label>`;
 const grp=(n,l,inner,help='')=>`<div class="grp${err[n]?' bad':''}"><div class="gl">${l}</div>${help?`<small class="help">${help}</small>`:''}<div class="${inner.includes('<i>')?'col':'row'}">${inner}</div>${er(n)}</div>`;
 const adr=(p,l)=>`<div class="adr">${fld(p+'_str','Straße','text','autocomplete="address-line1"')}${fld(p+'_nr','Hausnr.','text','inputmode="text"')}${fld(p+'_plz','Postleitzahl','text','inputmode="numeric" maxlength="5"')}${fld(p+'_ort','Ort')}</div>`;
-const tel=(p,mailReq=true)=>`<div class="g2"><label class="f" for="${p}_tel">Telefonnummer (optional)<span class="telrow"><select id="${p}_pre" name="${p}_pre" aria-label="Ländervorwahl">${PRE.map(x=>`<option ${S.d[p+'_pre']===x?'selected':''}>${x}</option>`).join('')}</select><input id="${p}_tel" name="${p}_tel" type="tel" value="${esc(S.d[p+'_tel'])}" placeholder="z. B. 151 23456789"></span></label>${fld(p+'_mail','E-Mail-Adresse','email','autocomplete="email" required')}</div>`;
+const tel=p=>`<div class="g2"><label class="f" for="${p}_tel">${lt('Telefonnummer (optional)')}<span class="telrow"><select id="${p}_pre" name="${p}_pre" aria-label="Ländervorwahl">${PRE.map(x=>`<option ${S.d[p+'_pre']===x?'selected':''}>${x}</option>`).join('')}</select><input id="${p}_tel" name="${p}_tel" type="tel" inputmode="tel" value="${esc(S.d[p+'_tel'])}" placeholder="z. B. 151 23456789"></span>${fe(p+'_tel')}</label>${fld(p+'_mail','E-Mail-Adresse','email','autocomplete="email"')}</div>`;
 const date3=(p,l,help)=>`<div class="grp${err[p]?' bad':''}"><div class="gl">${l}</div><small class="help">${help}</small><div class="d3">${fld(p+'T','Tag','text','inputmode="numeric" maxlength="2"')}${fld(p+'M','Monat','text','inputmode="numeric" maxlength="2"')}${fld(p+'J','Jahr','text','inputmode="numeric" maxlength="4"')}</div>${er(p)}</div>`;
 
 const FREI=/arzt|ärzt|anwalt|anwält|steuerberat|architekt|journalist|übersetz|dolmetsch|künstler|schriftsteller|autor|lehrer|dozent|ingenieur|psychotherap|heilpraktik|physiotherap|hebamme|wirtschaftsprüf/i;
@@ -391,7 +412,7 @@ function body(){
   ${grp('fuer','Die Anmeldung gilt für',rad('fuer','haupt','Hauptniederlassung','Ihr eigentlicher Betrieb')+rad('fuer','zweig','Zweigniederlassung','weiterer Standort mit eigener Leitung')+rad('fuer','unselb','Unselbständige Zweigstelle','weiterer Standort ohne eigene Leitung')+rad('fuer','reise','Reisegewerbe','Tätigkeit ohne feste Betriebsstätte, z. B. Markthandel'))}
   ${grp('grund','Anlass der Anmeldung',rad('grund','neu','Neugründung','Sie starten einen neuen Betrieb.')+rad('grund','ueber','Übernahme','Kauf, Pacht oder Erbe eines bestehenden Betriebs.')+rad('grund','form','Wechsel der Rechtsform')+rad('grund','gesell','Eintritt eines Gesellschafters')+rad('grund','umwand','Umwandlung','Verschmelzung oder Spaltung nach dem Umwandlungsgesetz.')+rad('grund','umzug','Zuzug aus einer anderen Gemeinde','Ihr bestehender Betrieb zieht um.'))}</fieldset>`;
  if(S.step===1)return `<fieldset>
-  <label class="f${err.rf?' bad':''}" for="rf">Rechtsform<select id="rf" name="rf"><option value="">Bitte auswählen</option>${RF.map(([k,t])=>`<option value="${k}" ${d.rf===k?'selected':''}>${t}</option>`).join('')}</select>${er('rf')}</label>
+  <label class="f${err.rf?' bad':''}" for="rf">${lt('Rechtsform')}<select id="rf" name="rf"><option value="">Bitte auswählen</option>${RF.map(([k,t])=>`<option value="${k}" ${d.rf===k?'selected':''}>${t}</option>`).join('')}</select>${fe('rf')}</label>
   ${firma?`${area('regname','Eingetragener Name mit Rechtsform','rows="2"',d.rf==='gbr'?'Bei einer nicht eingetragenen GbR: Name der GbR und die weiteren geschäftsführenden Gesellschafter.':'So wie im Register eingetragen, z. B. „Muster GmbH“.')}
    ${d.rf==='gbr'?'':fld('regnr','Registergericht und Registernummer','text','placeholder="z. B. Amtsgericht Köln, HRB 12345"')}
    ${fld('anzgf',PERS.includes(d.rf)?'Zahl der geschäftsführenden Gesellschafter':'Zahl der gesetzlichen Vertreter','text','inputmode="numeric"')}`:''}
@@ -471,7 +492,7 @@ function render(){
  const pct=Math.round((S.step+1)/STEPS.length*100);
  document.getElementById('pbar').style.width=pct+'%';document.getElementById('ptxt').textContent=pct+' % erledigt';
  document.getElementById('atop').hidden=S.step!==0;document.getElementById('ah').textContent=STEPS[S.step];document.getElementById('aintro').textContent=INTRO[S.step]();
- document.getElementById('wiz').innerHTML=(Object.keys(err).length?'<div class="hint warn" role="alert">Bitte prüfen Sie die markierten Felder.</div>':'')+body()+`<div class="acts">${S.step?`<button type="button" class="btn sec" data-back>Zurück</button>`:'<span class="small mute">Ihre Eingaben bleiben in diesem Browser gespeichert.</span>'}<button type="${last?'submit':'button'}" class="btn" ${last?'':'data-next'}>${last?'Zahlungspflichtig beauftragen':'Weiter'}</button></div><p class="small" id="msg" aria-live="polite"></p>`;
+ document.getElementById('wiz').innerHTML=(Object.keys(err).length?`<div class="alert" role="alert"><b>Bitte prüfen Sie die rot markierten Felder.</b> ${Object.keys(err).length===1?'Ein Feld ist':Object.keys(err).length+' Felder sind'} noch nicht korrekt ausgefüllt.</div>`:'')+body()+`<div class="acts">${S.step?`<button type="button" class="btn sec" data-back>Zurück</button>`:'<span class="small mute">Ihre Eingaben bleiben in diesem Browser gespeichert.</span>'}<button type="${last?'submit':'button'}" class="btn" ${last?'':'data-next'}>${last?'Zahlungspflichtig beauftragen':'Weiter'}</button></div><p class="small" id="msg" aria-live="polite"></p>`;
  if(last)initSig();
 }
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}window.claude?.hot?.snapshot?.(()=>S)}
@@ -519,7 +540,7 @@ W.addEventListener('click',e=>{
  if(e.target.closest('[data-back]')){err={};go(S.step-1);return}
  if(e.target.closest('[data-next]')){if(validate())go(S.step+1);else{render();W.querySelector('.bad input,.bad select,.bad textarea')?.focus()}}
 });
-W.addEventListener('input',e=>{const t=e.target;if(t.type==='radio'||t.type==='file'||!t.name)return;S.d[t.name]=t.type==='checkbox'?t.checked:t.value;if(err[t.name]){delete err[t.name];t.closest('.bad')?.classList.remove('bad')}save();
+W.addEventListener('input',e=>{const t=e.target;if(t.type==='radio'||t.type==='file'||!t.name)return;S.d[t.name]=t.type==='checkbox'?t.checked:t.value;if(err[t.name]){delete err[t.name];t.closest('.bad')?.classList.remove('bad');t.removeAttribute('aria-invalid');const m=document.getElementById(t.name+'-err');if(m)m.textContent=''}save();
  if(t.name==='taet'){const[k,m]=check(t.value),h=document.getElementById('hint');h.className='hint '+k;h.textContent=m}
  if(rerender.has(t.name)){const y=scrollY;render();scrollTo(0,y);document.getElementById(t.id)?.focus()}});
 W.addEventListener('change',e=>{const t=e.target;
