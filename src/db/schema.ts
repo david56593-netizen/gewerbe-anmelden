@@ -65,7 +65,7 @@ export const orders = pgTable(
 
     priceCents: integer("price_cents").notNull(),
     paidAt: timestamp("paid_at", { withTimezone: true }),
-    /** Zustimmung zu Hinweis „private Firma“, AGB und sofortigem Beginn – Zeitpunkt als Nachweis. */
+    /** Zustimmung zu AGB und sofortigem Beginn – Zeitpunkt als Nachweis. */
     consentAt: timestamp("consent_at", { withTimezone: true }).notNull(),
     /** Geheimer Link für den Kunden (Zahlung, Nachreichen). Nur als SHA-256 gespeichert. */
     accessTokenHash: text("access_token_hash").notNull(),

@@ -170,7 +170,7 @@ async function Detail({ params }: PageProps<"/admin/auftrag/[id]">) {
               <p className="text-xs text-slate-500">Jeder Abruf wird im Verlauf festgehalten.</p>
               {ausweis && <DeleteIdButton id={o.id} />}
               <p className="border-t border-line pt-3">
-                <span className="text-slate-500">Zustimmung (Hinweis private Firma, AGB, sofortiger Beginn):</span> {fmtDateTime(o.consentAt)}
+                <span className="text-slate-500">Zustimmung (AGB, sofortiger Beginn):</span> {fmtDateTime(o.consentAt)}
               </p>
             </div>
           </Panel>

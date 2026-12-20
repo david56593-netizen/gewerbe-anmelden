@@ -86,7 +86,6 @@ export const antragSchema = z
     unr: str().optional(), unrnb: z.boolean().optional(),
 
     idlater: z.boolean().optional(),
-    ok1: yes,
     agb: yes,
     wid: yes,
   })
