@@ -169,6 +169,7 @@ body.form .private{font-size:13px;padding:6px 16px;text-align:center;border-bott
 #antrag label.f{font-size:14px;font-weight:600;margin-top:14px}
 #antrag label.f input,#antrag label.f select,#antrag label.f textarea,#antrag .telrow select,#antrag .telrow input{font:16px Inter,Arial,sans-serif;border:1px solid light-dark(#9aa3ad,#4a525c);border-radius:4px;padding:9px 11px}
 #antrag .pvhint{margin:22px 0 0;font-size:14px;color:var(--mute)}
+#antrag .acts .btn.order{flex:1 1 100%;width:100%;min-height:54px;font-size:17px}
 #antrag .acts{justify-content:flex-end;margin-top:28px;padding-top:0}
 #antrag .acts .btn{border-radius:2px;min-height:46px;padding:0 22px;font:600 16px Inter,Arial,sans-serif}
 #antrag .acts .sec{margin-right:auto;border-color:transparent;color:var(--mute);padding-left:0}
@@ -496,8 +497,7 @@ function body(){
   <fieldset><legend>Auftrag</legend>
    <table><tr><td>Servicegebühr gewerbe-anmelden.online</td><td><b>${pr},00 €</b></td></tr><tr><td>Gebühr des Gewerbeamts, wird vom Amt gesondert erhoben</td><td>ca. 15–65 €</td></tr></table>
    <div class="${err.agb?'bad':''}">${box('agb',`Ich akzeptiere die <a href="/agb" target="_blank" rel="noopener">AGB</a> und beauftrage gewerbe-anmelden.online mit meiner Gewerbeanmeldung zum Preis von ${pr},00 €. Die <a href="/widerruf" target="_blank" rel="noopener">Widerrufsbelehrung</a> habe ich gelesen.`)}${er('agb')}</div>
-   <div class="${err.wid?'bad':''}">${box('wid','Ich möchte, dass Sie sofort beginnen. Mir ist bekannt, dass mein <a href="/widerruf" target="_blank" rel="noopener">Widerrufsrecht</a> erlischt, sobald der Auftrag vollständig ausgeführt ist (§ 356 Abs. 4 BGB).')}${er('wid')}</div>
-   <p class="pvhint">gewerbe-anmelden.online ist ein privater Service mit Servicegebühr und keine Behörde.</p></fieldset>`;
+   <div class="${err.wid?'bad':''}">${box('wid','Ich möchte, dass Sie sofort beginnen. Mir ist bekannt, dass mein <a href="/widerruf" target="_blank" rel="noopener">Widerrufsrecht</a> erlischt, sobald der Auftrag vollständig ausgeführt ist (§ 356 Abs. 4 BGB).')}${er('wid')}</div></fieldset>`;
 }
 function A(p){const d=S.d;const l1=[d[p+'_str'],d[p+'_nr']].filter(Boolean).join(' '),l2=[d[p+'_plz'],d[p+'_ort']].filter(Boolean).join(' ');return [l1,l2].filter(Boolean).join('\n')}
 
@@ -588,7 +588,7 @@ function render(){
  const pct=Math.round((S.step+1)/STEPS.length*100);
  document.getElementById('pbar').style.width=pct+'%';document.getElementById('ptxt').textContent=pct+' % erledigt';
  document.getElementById('atop').hidden=S.step!==0;document.getElementById('ah').textContent=STEPS[S.step];document.getElementById('aintro').textContent=INTRO[S.step]();
- document.getElementById('wiz').innerHTML=(Object.keys(err).length?`<div class="alert" role="alert"><b>Bitte prüfen Sie die rot markierten Felder.</b> ${countErr()===1?'Ein Feld ist':countErr()+' Felder sind'} noch nicht korrekt ausgefüllt.</div>`:'')+body()+`<div class="acts">${S.step&&!last?`<button type="button" class="btn sec" data-back>Zurück</button>`:S.step?'<span></span>':'<span class="small mute">Ihre Eingaben bleiben in diesem Browser gespeichert.</span>'}<button type="${last?'submit':'button'}" class="btn" ${last?'':'data-next'}>${last?'Kostenpflichtig bestellen':'Weiter'}</button></div><p class="small" id="msg" aria-live="polite"></p>`;
+ document.getElementById('wiz').innerHTML=(Object.keys(err).length?`<div class="alert" role="alert"><b>Bitte prüfen Sie die rot markierten Felder.</b> ${countErr()===1?'Ein Feld ist':countErr()+' Felder sind'} noch nicht korrekt ausgefüllt.</div>`:'')+body()+`<div class="acts">${S.step&&!last?`<button type="button" class="btn sec" data-back>Zurück</button>`:S.step?'':'<span class="small mute">Ihre Eingaben bleiben in diesem Browser gespeichert.</span>'}<button type="${last?'submit':'button'}" class="btn${last?' order':''}" ${last?'':'data-next'}>${last?'Kostenpflichtig bestellen':'Weiter'}</button></div><p class="small" id="msg" aria-live="polite"></p>`;
  if(last)initSig();
 }
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}window.claude?.hot?.snapshot?.(()=>S)}
