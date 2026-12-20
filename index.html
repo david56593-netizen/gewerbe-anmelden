@@ -7,8 +7,7 @@
 <meta name="claude:search" content="Website-Entwurf für einen privaten, kostenpflichtigen Antragsservice zur Gewerbeanmeldung (GewA 1) in Deutschland. Sachliches, formelles Layout mit Seitennavigation, rechtlichen Erläuterungen, Kostenübersicht und einem mehrstufigen Online-Antrag mit Vorab-Check. Deutlicher Hinweis, dass es keine Behörde ist und die Anmeldung auch direkt beim Gewerbeamt möglich ist.">
 <meta name="description" content="Privater, kostenpflichtiger Antragsservice zur Gewerbeanmeldung (GewA 1). Keine Behörde. Die Anmeldung ist auch direkt beim zuständigen Gewerbeamt möglich.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="/fonts/fonts.css" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
 --bg:light-dark(#ffffff,#111418);--ink:light-dark(#1b1f24,#e6e8eb);--mute:light-dark(#555c66,#9ba3ad);
@@ -235,7 +234,7 @@ footer a{color:var(--ink)}
 <header>
  <div class="bar">
   <a class="brand" href="#"><span class="lg" aria-label="Gewerbeanmeldung online"><span class="lgbar" aria-hidden="true"></span><span class="lgtx"><span class="lg1">Gewerbeanmeldung</span><span class="lg2">online</span></span></span></a>
-  <nav aria-label="Hauptnavigation"><a href="#">Startseite</a><a href="#kontakt">Kontakt</a><a href="#kontakt">Impressum</a></nav>
+  <nav aria-label="Hauptnavigation"><a href="#">Startseite</a><a href="/kontakt">Kontakt</a><a href="/impressum">Impressum</a></nav>
  </div>
 </header>
 
@@ -390,7 +389,7 @@ footer a{color:var(--ink)}
 <footer id="kontakt">
  <div class="bar">
   <div><b>gewerbe-anmelden.online</b><br>Privater Antragsservice zur Gewerbeanmeldung. Keine Behörde und mit keiner Behörde verbunden.</div>
-  <div><b>Rechtliches</b><br>Impressum<br>Datenschutzerklärung<br>AGB und Widerrufsbelehrung</div>
+  <div><b>Rechtliches</b><br><a href="/impressum">Impressum</a><br><a href="/datenschutz">Datenschutzerklärung</a><br><a href="/agb">AGB</a><br><a href="/widerruf">Widerrufsbelehrung</a><br><a href="/kontakt">Kontakt</a></div>
   <div><b>Kontakt</b><br>Montag bis Freitag, 9 bis 18 Uhr<br>Antwort per E-Mail innerhalb eines Werktags</div>
  </div>
  <div class="bar small mute" style="padding-top:0">Entwurf. Preise, Impressum und Kontaktdaten sind Platzhalter.</div>
@@ -491,8 +490,8 @@ function body(){
    ${d.idlater?'':`<label class="drop" for="idfile"><input type="file" id="idfile" accept=".pdf,.jpg,.jpeg,.png,image/*" capture="environment"><b>Datei auswählen oder Foto aufnehmen</b><span id="idname">${idFile?esc(idFile.name):'oder Datei hierher ziehen'}</span></label>${er('idfile')}`}</fieldset>
   <fieldset><legend>Auftrag</legend>
    <table><tr><td>Servicegebühr gewerbe-anmelden.online</td><td><b>${pr},00 €</b></td></tr><tr><td>Gebühr des Gewerbeamts, wird vom Amt gesondert erhoben</td><td>ca. 15–65 €</td></tr></table>
-   <div class="${err.agb?'bad':''}">${box('agb',`Ich akzeptiere die AGB und beauftrage gewerbe-anmelden.online mit meiner Gewerbeanmeldung zum Preis von ${pr},00 €. Die Widerrufsbelehrung habe ich gelesen.`)}${er('agb')}</div>
-   <div class="${err.wid?'bad':''}">${box('wid','Ich möchte, dass Sie sofort beginnen. Mir ist bekannt, dass mein Widerrufsrecht erlischt, sobald der Auftrag vollständig ausgeführt ist (§ 356 Abs. 4 BGB).')}${er('wid')}</div>
+   <div class="${err.agb?'bad':''}">${box('agb',`Ich akzeptiere die <a href="/agb" target="_blank" rel="noopener">AGB</a> und beauftrage gewerbe-anmelden.online mit meiner Gewerbeanmeldung zum Preis von ${pr},00 €. Die <a href="/widerruf" target="_blank" rel="noopener">Widerrufsbelehrung</a> habe ich gelesen.`)}${er('agb')}</div>
+   <div class="${err.wid?'bad':''}">${box('wid','Ich möchte, dass Sie sofort beginnen. Mir ist bekannt, dass mein <a href="/widerruf" target="_blank" rel="noopener">Widerrufsrecht</a> erlischt, sobald der Auftrag vollständig ausgeführt ist (§ 356 Abs. 4 BGB).')}${er('wid')}</div>
    <p class="pvhint">gewerbe-anmelden.online ist ein privater Service mit Servicegebühr und keine Behörde.</p></fieldset>`;
 }
 function A(p){const d=S.d;const l1=[d[p+'_str'],d[p+'_nr']].filter(Boolean).join(' '),l2=[d[p+'_plz'],d[p+'_ort']].filter(Boolean).join(' ');return [l1,l2].filter(Boolean).join('\n')}
@@ -606,7 +605,7 @@ function initSig(){
 // PDF
 let lib=null;
 const loadLib=()=>lib||(lib=Promise.all([
- window.PDFLib?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js';s.onload=ok;s.onerror=no;document.head.append(s)}),
+ window.PDFLib?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='/pdf-lib.min.js';s.onload=ok;s.onerror=no;document.head.append(s)}),
  window.fillGewA1?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='gewa1.js';s.onload=ok;s.onerror=no;document.head.append(s)})
 ]));
 let lastUrl=null;
