@@ -29,6 +29,13 @@
       "when": 1797765389530,
       "tag": "0003_gewerbeaemter",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797766866043,
+      "tag": "0004_rechnungen",
+      "breakpoints": true
     }
   ]
 }

@@ -2,6 +2,7 @@ import {
   boolean,
   customType,
   date,
+  jsonb,
   index,
   integer,
   pgEnum,
@@ -150,6 +151,30 @@ export const payments = pgTable(
     paidAt: timestamp("paid_at", { withTimezone: true }),
   },
   (t) => [uniqueIndex("payments_session_idx").on(t.checkoutSessionId), index("payments_order_idx").on(t.orderId)],
+);
+
+export type InvoiceItem = { text: string; grossCents: number; vatRate: number };
+
+/** Rechnungen, fortlaufende Nummer RE-<Jahr>-<00001>, wird nie neu vergeben. Empfänger und Positionen sind eingefroren. */
+export const invoices = pgTable(
+  "invoices",
+  {
+    id: serial("id").primaryKey(),
+    number: text("number").notNull(),
+    orderId: uuid("order_id")
+      .notNull()
+      .references(() => orders.id, { onDelete: "restrict" }),
+    issuedAt: timestamp("issued_at", { withTimezone: true }).notNull().defaultNow(),
+    serviceDate: timestamp("service_date", { withTimezone: true }).notNull(),
+    customer: jsonb("customer").$type<{ name: string; company: string | null; street: string; postalCode: string; city: string; email: string }>().notNull(),
+    items: jsonb("items").$type<InvoiceItem[]>().notNull(),
+    netCents: integer("net_cents").notNull(),
+    vatCents: integer("vat_cents").notNull(),
+    totalCents: integer("total_cents").notNull(),
+    paymentNote: text("payment_note"),
+    emailedAt: timestamp("emailed_at", { withTimezone: true }),
+  },
+  (t) => [uniqueIndex("invoices_number_idx").on(t.number), uniqueIndex("invoices_order_idx").on(t.orderId)],
 );
 
 /* ------------------------------------------------------------------ */

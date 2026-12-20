@@ -38,7 +38,7 @@ function sections(c: Counts | null): { title: string; items: Item[] }[] {
       items: [
         { href: "/admin", label: "Dashboard", icon: "dashboard" },
         { href: "/admin/auftraege", label: "Alle Aufträge", icon: "list" },
-        { href: "/admin/gewerbeaemter", label: "Gewerbeämter", icon: "building" },
+        { href: "/admin/umsaetze", label: "Umsätze", icon: "chart" },
       ],
     },
     {
@@ -47,6 +47,15 @@ function sections(c: Counts | null): { title: string; items: Item[] }[] {
         { href: "/admin/auftraege?status=offen", label: "Neu und offen", icon: "alert", badge: c ? c.neu + c.rueckfrage : 0, tone: "amber" },
         { href: "/admin/auftraege?status=eingereicht", label: "Beim Gewerbeamt", icon: "clock", badge: c?.beimAmt },
         { href: "/admin/auftraege?merkmal=zahlung_offen", label: "Zahlung offen", icon: "euro", badge: c?.zahlungOffen },
+      ],
+    },
+    {
+      title: "Verwaltung",
+      items: [
+        { href: "/admin/kunden", label: "Kunden", icon: "users" },
+        { href: "/admin/zahlungen", label: "Zahlungen", icon: "euro" },
+        { href: "/admin/rechnungen", label: "Rechnungen", icon: "list" },
+        { href: "/admin/gewerbeaemter", label: "Gewerbeämter", icon: "building" },
       ],
     },
     {

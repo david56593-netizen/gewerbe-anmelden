@@ -108,7 +108,7 @@ export async function orderDetail(id: string) {
   if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
   const [order] = await db.select().from(schema.orders).where(eq(schema.orders.id, id));
   if (!order) return null;
-  const [uploads, events, payments] = await Promise.all([
+  const [uploads, events, payments, [invoice]] = await Promise.all([
     db
       .select({
         id: schema.uploads.id,
@@ -122,8 +122,9 @@ export async function orderDetail(id: string) {
       .where(eq(schema.uploads.orderId, id)),
     db.select().from(schema.orderEvents).where(eq(schema.orderEvents.orderId, id)).orderBy(desc(schema.orderEvents.createdAt)),
     db.select().from(schema.payments).where(eq(schema.payments.orderId, id)).orderBy(desc(schema.payments.createdAt)),
+    db.select({ id: schema.invoices.id, number: schema.invoices.number }).from(schema.invoices).where(eq(schema.invoices.orderId, id)),
   ]);
-  return { order, uploads, events, payments };
+  return { order, uploads, events, payments, invoice };
 }
 
 /** Entschlüsselte Antragsdaten oder null, wenn sie nach Ablauf der Frist gelöscht wurden. */

@@ -2,6 +2,7 @@ import "server-only";
 import { createHash } from "node:crypto";
 import { and, eq, isNull } from "drizzle-orm";
 import { db, schema } from "@/db";
+import { createInvoice } from "@/lib/invoice";
 import { sendPaymentReceived } from "@/lib/order-mail";
 
 export const tokenHash = (token: string) => createHash("sha256").update(token).digest("hex");
@@ -28,6 +29,7 @@ export async function markPaid(orderId: string, note: string, actor: string | nu
     await db.update(schema.orders).set({ status: "bezahlt" }).where(eq(schema.orders.id, orderId));
   }
   await db.insert(schema.orderEvents).values({ orderId, type: "bezahlt", note, actor });
+  await createInvoice(orderId).catch((err) => console.error("Rechnung anlegen", err));
   await sendPaymentReceived(orderId).catch((err) => console.error("Mail Zahlung erhalten", err));
   return true;
 }

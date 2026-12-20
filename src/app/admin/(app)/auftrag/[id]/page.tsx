@@ -56,7 +56,7 @@ async function Detail({ params }: PageProps<"/admin/auftrag/[id]">) {
   const { id } = await params;
   const detail = await orderDetail(id);
   if (!detail) notFound();
-  const { order: o, uploads, events, payments } = detail;
+  const { order: o, uploads, events, payments, invoice } = detail;
   const d = antragOf(o);
   if (d) await logView(o.id, admin.email, "Antragsdaten angesehen");
   const st = statusInfo(o.status);
@@ -232,6 +232,12 @@ async function Detail({ params }: PageProps<"/admin/auftrag/[id]">) {
                   </li>
                 ))}
               </ul>
+            )}
+            {invoice && (
+              <p className="mb-3 text-sm">
+                Rechnung{" "}
+                <a href={`/admin/rechnung/${invoice.id}`} target="_blank" rel="noreferrer" className="font-mono text-brand-500 underline">{invoice.number}</a>
+              </p>
             )}
             {!o.paidAt && (
               <>
