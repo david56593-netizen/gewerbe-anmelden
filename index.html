@@ -94,7 +94,7 @@ label.f textarea{min-height:90px;resize:vertical}
 .gl{font-weight:600;margin-top:14px}
 .grp{margin-top:6px}
 .err{display:block;color:var(--warn);font-weight:600;font-size:15px;margin-top:4px}
-.bad input,.bad select,.bad textarea{border-color:var(--warn)!important;border-width:2px!important}
+.bad input:not([type=radio]):not([type=checkbox]),.bad select,.bad textarea{border-color:var(--warn)!important;border-width:2px!important}
 .adr{display:grid;grid-template-columns:130px minmax(0,1fr) 110px;gap:0 14px}
 .adr label:nth-child(1){grid-column:1/3}.adr label:nth-child(2){grid-column:3}.adr label:nth-child(3){grid-column:1}.adr label:nth-child(4){grid-column:2/4}
 @media(max-width:420px){.adr{grid-template-columns:110px minmax(0,1fr) 90px}}
@@ -166,7 +166,7 @@ body.form .private{font-size:13px;padding:6px 16px;text-align:center;border-bott
 #antrag .telrow{margin-top:8px}#antrag .telrow select,#antrag .telrow input{margin-top:0}
 #antrag label.f select,#antrag .telrow select{appearance:none;-webkit-appearance:none;padding-right:40px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23555' stroke-width='1.6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;cursor:pointer}
 #antrag label.f input:focus,#antrag label.f select:focus,#antrag label.f textarea:focus,#antrag .telrow input:focus,#antrag .telrow select:focus{outline:0;border-bottom-color:var(--acc);background-color:light-dark(#e8ecf2,#222a34)}
-#antrag .bad input,#antrag .bad select,#antrag .bad textarea{border-width:0 0 2px!important;border-bottom-color:var(--warn)!important}
+
 #antrag .d3 label.f{margin-top:10px}
 #antrag .acts{justify-content:space-between;align-items:center}
 #antrag .acts .btn{min-height:48px;border-radius:0;border:2px solid var(--acc)}
@@ -193,7 +193,8 @@ body.form .private{font-size:13px;padding:6px 16px;text-align:center;border-bott
 #antrag .g2,#antrag .adr,#antrag .d3{display:grid;grid-template-rows:auto auto auto;align-items:stretch}
 #antrag .g2>label.f,#antrag .adr>label.f,#antrag .d3>label.f{grid-row:span 3;grid-template-rows:subgrid}
 #antrag .g2{grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0 16px}
-#antrag .bad input,#antrag .bad select,#antrag .bad textarea{border-bottom-color:var(--err)!important;background-color:light-dark(#fdf1f1,#2a1717)!important}
+#antrag .bad input:not([type=radio]):not([type=checkbox]),#antrag .bad select,#antrag .bad textarea{border-width:0 0 2px!important;border-bottom-color:var(--err)!important;background-color:light-dark(#fdf1f1,#2a1717)!important}
+#antrag .grp.bad input[type=radio],#antrag .bad input[type=checkbox]{border-color:var(--err)}
 #antrag .grp .err{min-height:0}
 #antrag .grp.bad .gl{color:var(--err)}
 .alert{border-left:4px solid var(--err,#c62828);background:light-dark(#fdf1f1,#2a1717);padding:12px 16px;margin:4px 0 28px;font-size:14px;color:var(--ink)}
