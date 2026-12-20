@@ -77,6 +77,10 @@ npm run dev                  # http://localhost:3000, Verwaltung unter /admin
 
 ## Noch offen
 
+- **Testzugang ersetzen, bevor echte Bestellungen laufen:** `test@gewerbe-anmelden.online` (Passwort im Projekt-Thread)
+  funktioniert in Vorschau und Live. Vor dem echten Start `scripts/seed-test-admin.mjs` und den Aufruf in `vercel-build`
+  entfernen, den Zugang in `admin_users` löschen und unter `/admin/einrichten` eigene Zugänge mit starkem Passwort anlegen.
+
 - Antrag an `POST /api/auftrag` anschließen (Absenden in `index.html`).
 - Rechnungen als PDF, wie beim Grundbuchportal.
 - Rechtstexte (Impressum, Datenschutz, AGB, Widerrufsbelehrung). Die Bestellbestätigung verweist bisher auf den Abschnitt Kontakt der Startseite.
