@@ -48,6 +48,12 @@ header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px so
 #info h2{font-size:22px;font-weight:700;padding-bottom:10px;border-bottom:2px solid var(--acc);letter-spacing:-.01em}
 #info h3{font-size:17px}
 #info p,#info li{max-width:none}
+#info .box{border-left:4px solid var(--acc);background:light-dark(#f2f4f7,#1c2026);border-radius:0 4px 4px 0;padding:16px 20px}
+#info .cta{display:flex;align-items:center;gap:24px;flex-wrap:wrap;margin:24px 0 0;padding:22px 24px;border:1px solid light-dark(#c9d4e2,#33404f);background:light-dark(#eaf0f7,#18212b);border-radius:6px}
+#info .ctx{flex:1 1 320px}#info .cta h2{margin:0 0 6px;padding:0;border:0;font-size:20px}#info .cta p{margin:0 0 8px}
+#info .ctp{font-size:22px;font-weight:700;margin:0!important}#info .ctp span{font-size:14px;font-weight:400;color:var(--mute);margin-left:6px}
+#info .ctab{min-height:52px;padding:0 28px;font-size:17px;font-weight:600;border-radius:4px;flex:none}
+@media(max-width:600px){#info .ctab{width:100%}}
 .card .kv{margin:0;display:grid;gap:6px}.card .kv b{font-weight:600}
 #info .btn{font-family:Inter,Arial,sans-serif;font-size:15px}
 .crumb{font-size:14px;color:var(--mute);margin-bottom:8px}
@@ -268,6 +274,10 @@ footer a{color:var(--ink)}
   <h1>Gewerbeanmeldung nach §&nbsp;14 Gewerbeordnung</h1>
   <p>Wer ein stehendes Gewerbe, eine Zweigniederlassung oder eine unselbständige Zweigstelle betreibt, muss dies nach § 14 Abs. 1 GewO gleichzeitig mit dem Beginn der Tätigkeit der zuständigen Behörde anzeigen. Die Anzeige erfolgt auf dem bundeseinheitlichen Vordruck GewA 1.</p>
 
+  <div class="cta">
+   <div class="ctx"><h2>Gewerbe online anmelden lassen</h2><p>Angaben in ca. 10 Minuten eingeben, wir füllen den GewA 1 aus und reichen ihn beim zuständigen Gewerbeamt ein.</p><p class="ctp">ab 49&nbsp;€ <span>zzgl. Gebühr des Amts</span></p></div>
+   <a class="btn ctab" href="#antrag">Antrag starten ›</a>
+  </div>
   <div class="box">
    <p><b>Hinweis: Privater Antragsservice, kein Angebot einer Behörde.</b></p>
    <p>gewerbe-anmelden.online bereitet Ihre Gewerbeanmeldung anhand Ihrer Angaben vor und reicht sie in Ihrem Auftrag beim zuständigen Gewerbeamt ein. Dafür berechnen wir eine Servicegebühr ab 49&nbsp;€. Die Gebühr des Amts kommt hinzu.</p>
