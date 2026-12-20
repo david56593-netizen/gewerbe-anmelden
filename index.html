@@ -127,6 +127,8 @@ body.form .private{font-size:13px;padding:6px 16px;text-align:center;border-bott
 .asteps .s{justify-self:start;font-size:11px;font-weight:600;padding:1px 8px;margin-top:4px;border-radius:2px;background:var(--soft);color:var(--mute)}
 .asteps .on .n{background:var(--acc);color:var(--accink)}.asteps .on .t{color:var(--ink);font-weight:600}.asteps .on .s{background:light-dark(#e3ebf5,#1e2a38);color:var(--acc)}
 .asteps .done .n{background:light-dark(#e6f2ea,#17301f);color:var(--ok)}.asteps .done .t{color:var(--ink)}.asteps .done .s{background:light-dark(#e6f2ea,#17301f);color:var(--ok)}
+.atitle{font-size:24px;margin:0 0 8px;line-height:1.25}
+#atop{margin-bottom:28px}
 .amain h2{font-size:22px;margin:0 0 6px;padding:0;font-weight:700;outline:0}
 .aintro{color:var(--mute);margin:0 0 22px;font-size:15px}
 .ticks{list-style:none;padding:0;margin:0 0 20px;font-size:14px}
@@ -303,6 +305,7 @@ footer a{color:var(--ink)}
  <div class="alay">
   <nav class="asteps" id="prog" aria-label="Fortschritt"></nav>
   <div class="amain">
+   <div id="atop"><h1 class="atitle">Gewerbeanmeldung (GewA 1) online beauftragen</h1><p class="aintro">Wir füllen den Vordruck GewA 1 mit Ihren Angaben aus und reichen ihn beim zuständigen Gewerbeamt ein. Den Gewerbeschein erhalten Sie direkt vom Amt.</p></div>
    <h2 id="ah" tabindex="-1"></h2>
    <p class="aintro" id="aintro"></p>
    <form id="wiz" novalidate></form>
@@ -440,7 +443,7 @@ function render(){
  document.getElementById('prog').innerHTML=STEPS.slice(0,Math.min(S.step+2,STEPS.length)).map((s,i)=>{const[c,t]=st(i);return `<div class="${c}"><span class="n">${i<S.step?'✓':i+1}</span><span class="t">${s}</span><span class="s">${t}</span></div>`}).join('');
  const pct=Math.round((S.step+1)/STEPS.length*100);
  document.getElementById('pbar').style.width=pct+'%';document.getElementById('ptxt').textContent=pct+' % erledigt';
- document.getElementById('ah').textContent=STEPS[S.step];document.getElementById('aintro').textContent=INTRO[S.step]();
+ document.getElementById('atop').hidden=S.step!==0;document.getElementById('ah').textContent=STEPS[S.step];document.getElementById('aintro').textContent=INTRO[S.step]();
  document.getElementById('wiz').innerHTML=(Object.keys(err).length?'<div class="hint warn" role="alert">Bitte prüfen Sie die markierten Felder.</div>':'')+body()+`<div class="acts">${S.step?`<button type="button" class="btn sec" data-back>Zurück</button>`:'<span class="small mute">Ihre Eingaben bleiben in diesem Browser gespeichert.</span>'}<button type="${last?'submit':'button'}" class="btn" ${last?'':'data-next'}>${last?'Zahlungspflichtig beauftragen':'Weiter'}</button></div><p class="small" id="msg" aria-live="polite"></p>`;
  if(last)initSig();
 }
