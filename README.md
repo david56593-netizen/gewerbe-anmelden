@@ -65,9 +65,10 @@ npm run dev                  # http://localhost:3000, Verwaltung unter /admin
 
 ## Auf Vercel einrichten
 
-1. In den Projekteinstellungen das Framework auf **Next.js** stellen (bisher „Other“), falls `vercel.json` das nicht übernimmt.
-2. Unter *Storage* eine Neon-Datenbank in **Frankfurt** mit Custom Prefix `DATABASE` verbinden.
-3. Variablen aus `.env.example` setzen: `UPLOAD_ENCRYPTION_KEY`, `CRON_SECRET`, `ADMIN_SETUP_TOKEN`,
+1. Das Framework kommt aus `vercel.json` (`"framework": "nextjs"`), in den Projekteinstellungen muss dafür nichts umgestellt werden.
+2. Unter *Storage* eine Neon-Datenbank in **Frankfurt** verbinden. Die Integration setzt `DATABASE_URL` und `DATABASE_URL_UNPOOLED` selbst.
+   Die Migrationen laufen bei jedem Build (`vercel-build`).
+3. Variablen aus `.env.example` setzen (für Vorschauen `NEXT_PUBLIC_SITE_URL` auf die Branch-Adresse `*.vercel.app`): `UPLOAD_ENCRYPTION_KEY`, `CRON_SECRET`, `ADMIN_SETUP_TOKEN`,
    `NEXT_PUBLIC_SITE_URL`, SMTP-Zugang (`SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM`), `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, für Überweisung `BANK_INHABER`, `BANK_IBAN`, `BANK_BIC`.
    In Stripe den Webhook `https://<domain>/api/stripe/webhook` mit `checkout.session.completed`,
    `checkout.session.async_payment_succeeded` und `checkout.session.async_payment_failed` anlegen; PayPal und SEPA im Dashboard aktivieren.
