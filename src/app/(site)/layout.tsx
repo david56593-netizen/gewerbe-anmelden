@@ -1,5 +1,9 @@
 import Link from "next/link";
+import type { Viewport } from "next";
 import { site } from "@/lib/site";
+
+/** Kundenseiten immer hell, auch wenn das Gerät im Dunkelmodus ist. */
+export const viewport: Viewport = { colorScheme: "only light", themeColor: "#ffffff" };
 
 const LINKS = [
   ["/impressum", "Impressum"],
@@ -12,7 +16,7 @@ const LINKS = [
 /** Rahmen für Zahlungs-, Danke- und Rechtstext-Seiten, angelehnt an Kopf und Fuß der Startseite (index.html). */
 export default function SiteLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex min-h-screen flex-col bg-white">
+    <div className="flex min-h-screen flex-col bg-white text-slate-900" style={{ colorScheme: "light" }}>
       <header className="border-b border-line bg-white">
         <div className="mx-auto flex max-w-6xl items-center px-4 py-3">
           <Link href="/" aria-label={site.name}>
