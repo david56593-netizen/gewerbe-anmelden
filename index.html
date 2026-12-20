@@ -149,6 +149,7 @@ body.form .private{font-size:13px;padding:6px 16px;text-align:center;border-bott
 #antrag input[type=checkbox]:checked::before{content:"";width:5px;height:9px;border:solid var(--accink);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}
 #antrag label.f{font-size:14px;font-weight:600;margin-top:14px}
 #antrag label.f input,#antrag label.f select,#antrag label.f textarea,#antrag .telrow select,#antrag .telrow input{font:16px Inter,Arial,sans-serif;border:1px solid light-dark(#9aa3ad,#4a525c);border-radius:4px;padding:9px 11px}
+#antrag .pvhint{margin:22px 0 0;font-size:14px;color:var(--mute)}
 #antrag .acts{justify-content:flex-end;margin-top:28px;padding-top:0}
 #antrag .acts .btn{border-radius:2px;min-height:46px;padding:0 22px;font:600 16px Inter,Arial,sans-serif}
 #antrag .acts .sec{margin-right:auto;border-color:transparent;color:var(--mute);padding-left:0}
@@ -464,10 +465,10 @@ function body(){
    ${d.idlater?'':`<label class="drop" for="idfile"><input type="file" id="idfile" accept=".pdf,.jpg,.jpeg,.png,image/*" capture="environment"><b>Datei auswählen oder Foto aufnehmen</b><span id="idname">${idFile?esc(idFile.name):'oder Datei hierher ziehen'}</span></label>${er('idfile')}`}</fieldset>
   <fieldset><legend>Auftrag</legend>
    <table><tr><td>Servicegebühr gewerbe-anmelden.online (inkl. 19 % USt.)</td><td><b>${pr},00 €</b></td></tr><tr><td>Gebühr des Gewerbeamts, wird vom Amt gesondert erhoben</td><td>ca. 15–65 €</td></tr></table>
-   <div class="${err.ok1?'bad':''}">${box('ok1','Mir ist bekannt, dass gewerbe-anmelden.online ein privater Dienstleister und keine Behörde ist und dass ich mein Gewerbe auch selbst ohne Servicegebühr beim Gewerbeamt anmelden kann.')}${er('ok1')}</div>
    <div class="${err.agb?'bad':''}">${box('agb',`Ich akzeptiere die AGB und beauftrage gewerbe-anmelden.online mit meiner Gewerbeanmeldung zum Preis von ${pr},00 € inkl. USt. Die Widerrufsbelehrung habe ich gelesen.`)}${er('agb')}</div>
    <div class="${err.wid?'bad':''}">${box('wid','Ich möchte, dass Sie sofort beginnen. Mir ist bekannt, dass mein Widerrufsrecht erlischt, sobald der Auftrag vollständig ausgeführt ist (§ 356 Abs. 4 BGB).')}${er('wid')}</div>
-   <p class="small mute">Entwurf: Bezahlung und Einreichung sind in dieser Vorschau noch nicht angeschlossen.</p></fieldset>`;
+   <p class="small mute">Entwurf: Bezahlung und Einreichung sind in dieser Vorschau noch nicht angeschlossen.</p>
+   <p class="pvhint">gewerbe-anmelden.online ist ein privater Service mit Servicegebühr und keine Behörde.</p></fieldset>`;
 }
 function A(p){const d=S.d;const l1=[d[p+'_str'],d[p+'_nr']].filter(Boolean).join(' '),l2=[d[p+'_plz'],d[p+'_ort']].filter(Boolean).join(' ');return [l1,l2].filter(Boolean).join('\n')}
 
@@ -543,7 +544,6 @@ function validate(){
   for(const n of ['vz','tz'])if(v(n)&&!/^\d{1,4}$/.test(v(n)))err[n]='Bitte nur eine ganze Zahl eingeben, z. B. 0 oder 2.'}
  if(S.step===5){
   if(!sig)err.sig='Bitte unterschreiben Sie im Feld oben mit Maus oder Finger.';
-  if(!d.ok1)err.ok1='Bitte bestätigen Sie, dass Sie diesen Hinweis gelesen haben.';
   if(!d.agb)err.agb='Bitte akzeptieren Sie die AGB, damit wir den Auftrag annehmen können.';
   if(!d.wid)err.wid='Bitte bestätigen Sie, dass wir sofort beginnen sollen.'}
  return !Object.keys(err).length;
