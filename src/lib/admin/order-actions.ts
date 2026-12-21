@@ -3,7 +3,7 @@
 import { and, eq, isNotNull } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { after } from "next/server";
-import { einreichen, pruefeLaufende, wartenAufFax } from "@/lib/einreichen";
+import { einreichen, pruefeLaufende, wartenAufVersand } from "@/lib/einreichen";
 import { db, schema } from "@/db";
 import type { OrderStatus } from "@/db/schema";
 import { CHANNEL_LABEL, CLOSED, isStatus, statusInfo } from "./data";
@@ -108,7 +108,7 @@ export async function submitAutomatically(_prev: ActionState, form: FormData): P
   const amtId = Number(text(form.get("amtId"), 12)) || undefined;
   if (!uuidOk(id)) return { error: "Ungültige Eingabe." };
   const r = await einreichen(id, { amtId, actor: admin.email });
-  if (r.stand === "laeuft") after(() => wartenAufFax(id).catch((err) => console.error("Fax-Status", err)));
+  if (r.stand === "laeuft") after(() => wartenAufVersand(id).catch((err) => console.error("Fax-Status", err)));
   revalidatePath(`/admin/auftrag/${id}`);
   if (r.stand === "eingereicht") return { ok: r.text };
   if (r.stand === "laeuft") return { ok: `${r.text}. Das Ergebnis erscheint hier in ein bis zwei Minuten.` };

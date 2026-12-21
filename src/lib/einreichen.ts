@@ -5,34 +5,33 @@ import { db, schema } from "@/db";
 import type { Gewerbeamt, Order, Versand } from "@/db/schema";
 import { antragOf } from "@/lib/admin/data";
 import { findGewerbeamt } from "@/lib/admin/gewerbeamt";
-import { isEmail, mailConfigured, sendMail } from "@/lib/admin/mail";
+import { isEmail } from "@/lib/admin/mail";
 import { buildGewA1 } from "@/lib/gewa1-pdf";
 import { KIND_LABEL, type Antrag } from "@/lib/order-input";
 import { sendSubmitted } from "@/lib/order-mail";
 import { site, supportEmail } from "@/lib/site";
 import { decrypt, encrypt } from "@/lib/storage";
-import { faxConfigured, faxE164, faxReport, faxStatus, postConfigured, sendFax, sendLetter } from "@/lib/versand/anbieter";
+import { apiConfigured, type Kanal, faxE164, sendeSendung, sendungsStatus, type SendungsStand } from "@/lib/versand/api";
 import { amtAnschrift, anschreiben, paket, protokollPdf } from "@/lib/versand/dokumente";
 
 /**
  * Antrag automatisch beim zuständigen Gewerbeamt einreichen, direkt nach der Bestellung und unabhängig von der
  * Zahlung (so von David gewünscht). Reihenfolge: zuerst Fax, wenn eine Nummer da ist; klappt das nicht, per E-Mail;
- * als letzter Ausweg per Post. Jeder Versuch landet mit Versandprotokoll (PDF) in der Tabelle „versand“ und ist in
- * der Verwaltung beim Auftrag abrufbar.
+ * als letzter Ausweg per Post. Versendet wird über die eigene Versand-API (src/lib/versand/api.ts,
+ * docs/versand-api.md). Jeder Versuch landet mit Versandprotokoll (PDF) in der Tabelle „versand“ und ist in der
+ * Verwaltung beim Auftrag abrufbar.
  *
  * Automatisch nur, wenn das zuständige Amt eindeutig ist. Sonst, oder wenn kein Weg klappt, bleibt der Auftrag offen
  * und erscheint in der Verwaltung zum Einreichen von Hand (Verlauf: „Bitte von Hand einreichen“).
  *
  * Schalter AMT_VERSAND (in Vercel):
- *   an    – Fax, E-Mail und Brief gehen wirklich an die Gewerbeämter.
- *   test  – nichts geht an ein Amt. Fax an AMT_TESTFAX, E-Mail an AMT_TESTADRESSE (jeweils nur wenn gesetzt,
- *           sonst nur simuliert), Brief nur in die LetterXpress-Postbox. Der Auftrag wird trotzdem als eingereicht
- *           markiert, damit man den ganzen Ablauf sehen kann.
+ *   an    – Sendungen gehen über die Versand-API wirklich an die Gewerbeämter.
+ *   test  – Sendungen gehen mit test: true an die API (falls angeschlossen, sonst nur simuliert). Der Auftrag wird
+ *           trotzdem als eingereicht markiert, damit man den ganzen Ablauf sehen kann.
  *   aus   – kein automatischer Versand nach der Bestellung. Der Knopf in der Verwaltung sendet dann echt.
  * Ohne Angabe: in der Vorschau „test“, auf der Live-Seite „aus“.
  */
 export type AmtVersand = "an" | "test" | "aus";
-export type Kanal = "fax" | "email" | "post";
 export const KANAL_REIHENFOLGE: Kanal[] = ["fax", "email", "post"];
 export const VERSAND_KANAL_LABEL: Record<string, string> = { fax: "Fax", email: "E-Mail", post: "Post" };
 
@@ -61,17 +60,14 @@ export function amtName(a: Pick<Gewerbeamt, "name" | "traeger">) {
 
 /** Welche Wege es für dieses Amt gibt, in der gewünschten Reihenfolge, mit Grund, falls ein Weg ausfällt. */
 export function wegeFuer(a: Gewerbeamt, modus: AmtVersand) {
-  const live = modus === "an";
+  const ohneApi = modus === "an" && !apiConfigured() ? "Versand-API nicht angeschlossen" : null;
   const fax = faxE164(a.fax);
+  const mail = a.email && isEmail(a.email) ? a.email : null;
   const anschrift = amtAnschrift(a);
   return [
-    { kanal: "fax" as const, empfaenger: fax, grund: !fax ? "keine Faxnummer" : live && !faxConfigured() ? "Fax-Dienst (sipgate) nicht eingerichtet" : null },
-    {
-      kanal: "email" as const,
-      empfaenger: a.email && isEmail(a.email) ? a.email : null,
-      grund: !(a.email && isEmail(a.email)) ? "keine E-Mail-Adresse" : live && !mailConfigured() ? "Mailversand (SMTP) nicht eingerichtet" : null,
-    },
-    { kanal: "post" as const, empfaenger: anschrift?.join(", ") ?? null, grund: !anschrift ? "keine Postanschrift" : live && !postConfigured() ? "Briefdienst (LetterXpress) nicht eingerichtet" : null },
+    { kanal: "fax" as const, empfaenger: fax, grund: !fax ? "keine Faxnummer" : ohneApi },
+    { kanal: "email" as const, empfaenger: mail, grund: !mail ? "keine E-Mail-Adresse" : ohneApi },
+    { kanal: "post" as const, empfaenger: anschrift?.join(", ") ?? null, grund: !anschrift ? "keine Postanschrift" : ohneApi },
   ];
 }
 
@@ -153,96 +149,82 @@ async function setze(id: string, patch: Partial<typeof schema.versand.$inferInse
     .where(eq(schema.versand.id, id));
 }
 
-async function perFax(v: Versand, u: Unterlagen, amt: Gewerbeamt, modus: AmtVersand): Promise<Versuch> {
-  const testFax = faxE164(process.env.AMT_TESTFAX);
-  const ziel = modus === "an" ? v.empfaenger : testFax;
-  const cover = await anschreiben({ anschrift: amtAnschrift(amt) ?? [amtName(amt)], betreff: betreff(u), text: begleittext(u), kanal: "fax", faxAn: v.empfaenger });
-  const p = await paket({ cover, gewa1: u.gewa1, ausweis: u.ausweis });
-  if (!ziel || !faxConfigured()) {
-    // Testlauf ohne Faxdienst: nur simulieren.
-    const protokoll = await protokollPdf("Versandprotokoll Fax (Testlauf)", [
-      ["Zeitpunkt", fmt(new Date())],
-      ["Auftrag", u.o.orderNumber],
-      ["Empfänger", `${amtName(amt)}, Fax ${v.empfaenger}`],
-      ["Seiten", String(p.seiten)],
-      ["SHA-256 des Dokuments", sha(p.bytes)],
-      ["Ergebnis", "Simuliert, nicht verschickt (Testmodus)"],
-    ]);
-    await setze(v.id, { status: "gesendet", anbieter: "test", seiten: p.seiten, protokollEnc: encrypt(protokoll) });
-    return { ok: true };
-  }
-  await setze(v.id, { anbieter: "sipgate", seiten: p.seiten });
-  try {
-    const session = await sendFax(ziel, p.bytes, `GewA1-${u.o.orderNumber}.pdf`);
-    await setze(v.id, { anbieter: "sipgate", externeId: session, seiten: p.seiten });
-    return { ok: true, laeuft: true };
-  } catch (err) {
-    return { ok: false, fehler: (err as Error).message.slice(0, 300) };
-  }
-}
-
-async function perEmail(v: Versand, u: Unterlagen, modus: AmtVersand): Promise<Versuch> {
-  const testTo = process.env.AMT_TESTADRESSE?.trim();
-  const ziel = modus === "an" ? v.empfaenger : testTo && isEmail(testTo) ? testTo : null;
-  const ext = u.ausweis?.mime === "application/pdf" ? "pdf" : u.ausweis?.mime === "image/png" ? "png" : "jpg";
-  const attachments = [
-    { filename: `GewA1-${u.o.orderNumber}.pdf`, content: Buffer.from(u.gewa1), contentType: "application/pdf" },
-    ...(u.ausweis ? [{ filename: `Ausweis-${u.o.orderNumber}.${ext}`, content: u.ausweis.data, contentType: u.ausweis.mime }] : []),
-  ];
-  const subject = modus === "an" ? betreff(u) : `[TEST, nicht ans Amt: ${v.empfaenger}] ${betreff(u)}`;
-  const r = ziel
-    ? await sendMail({ to: ziel, subject, text: begleittext(u), attachments, replyTo: supportEmail() })
-    : ({ status: "gesendet", provider: "test" } as const);
-  if (r.status !== "gesendet") return { ok: false, fehler: r.error ?? "Versand fehlgeschlagen" };
-  const simuliert = r.provider === "test";
-  const protokoll = await protokollPdf(`Versandprotokoll E-Mail${modus === "an" ? "" : " (Testlauf)"}`, [
+/** Eigenes Protokoll aus der Antwort der API, falls sie kein PDF mitliefert (oder beim simulierten Versand). */
+async function eigenesProtokoll(v: Versand, u: Unterlagen, p: { seiten?: number; bytes?: Uint8Array }, st: SendungsStand | null) {
+  return protokollPdf(`Versandprotokoll ${VERSAND_KANAL_LABEL[v.kanal]}${v.test ? " (Testlauf)" : ""}`, [
     ["Zeitpunkt", fmt(new Date())],
     ["Auftrag", u.o.orderNumber],
-    ["Von", process.env.MAIL_FROM || "(Testmodus)"],
-    ["An", `${v.amtName} <${v.empfaenger}>${ziel && ziel !== v.empfaenger ? ` – im Testmodus stattdessen an ${ziel}` : ""}`],
-    ["Betreff", subject],
-    ...attachments.map((a): [string, string] => ["Anhang", `${a.filename} (${Math.round(a.content.length / 1024)} KB, SHA-256 ${sha(a.content)})`]),
-    ["Message-ID", "ref" in r && r.ref ? r.ref : "–"],
-    ["Antwort Mailserver", "response" in r && r.response ? r.response : simuliert ? "Simuliert, nicht verschickt (Testmodus)" : "–"],
-  ], "Die Antwort des Mailservers bestätigt die Annahme zur Zustellung. Eine Lesebestätigung des Amts ist damit nicht verbunden. Unzustellbarkeitsnachrichten gehen an die Antwortadresse.");
-  await setze(v.id, { status: "gesendet", anbieter: simuliert ? "test" : "smtp", externeId: "ref" in r ? (r.ref ?? null) : null, protokollEnc: encrypt(protokoll) });
-  return { ok: true };
+    ["Empfänger", `${v.amtName}, ${v.kanal === "fax" ? `Fax ${v.empfaenger}` : v.empfaenger}`],
+    ["Betreff", betreff(u)],
+    ...(p.seiten ? ([["Seiten", String(p.seiten)]] as [string, string][]) : []),
+    ...(p.bytes ? ([["SHA-256 des Dokuments", sha(p.bytes)]] as [string, string][]) : []),
+    ...(st ? ([["Vorgang bei der Versand-API", st.id]] as [string, string][]) : []),
+    ...Object.entries(st?.details ?? {}).map(([k, x]): [string, string] => [k, String(x)]),
+    ["Ergebnis", st ? (st.status === "gesendet" ? "Gesendet" : st.status === "fehlgeschlagen" ? `Fehlgeschlagen: ${st.fehler ?? ""}` : "Angenommen") : "Simuliert, nicht verschickt (Versand-API noch nicht angeschlossen)"],
+  ]);
 }
 
-async function perPost(v: Versand, u: Unterlagen, amt: Gewerbeamt, modus: AmtVersand): Promise<Versuch> {
-  const cover = await anschreiben({ anschrift: amtAnschrift(amt)!, betreff: betreff(u), text: begleittext(u), kanal: "post" });
-  const p = await paket({ cover, gewa1: u.gewa1, ausweis: u.ausweis });
-  const test = modus !== "an";
-  if (!postConfigured()) {
-    const protokoll = await protokollPdf("Versandprotokoll Brief (Testlauf)", [
-      ["Zeitpunkt", fmt(new Date())],
-      ["Auftrag", u.o.orderNumber],
-      ["Empfänger", v.empfaenger],
-      ["Seiten", String(p.seiten)],
-      ["SHA-256 des Dokuments", sha(p.bytes)],
-      ["Ergebnis", "Simuliert, nicht verschickt (Testmodus)"],
-    ]);
-    await setze(v.id, { status: "gesendet", anbieter: "test", seiten: p.seiten, protokollEnc: encrypt(protokoll) });
+/** Ein Versuch über die Versand-API (oder simuliert, solange sie nicht angeschlossen ist). */
+async function perApi(v: Versand, u: Unterlagen, amt: Gewerbeamt, modus: AmtVersand): Promise<Versuch> {
+  const kanal = v.kanal as Kanal;
+  let dokumente: { name: string; mime: string; inhaltBase64: string }[];
+  let p: { seiten?: number; bytes?: Uint8Array } = {};
+  if (kanal === "email") {
+    const ext = u.ausweis?.mime === "application/pdf" ? "pdf" : u.ausweis?.mime === "image/png" ? "png" : "jpg";
+    dokumente = [
+      { name: `GewA1-${u.o.orderNumber}.pdf`, mime: "application/pdf", inhaltBase64: Buffer.from(u.gewa1).toString("base64") },
+      ...(u.ausweis ? [{ name: `Ausweis-${u.o.orderNumber}.${ext}`, mime: u.ausweis.mime, inhaltBase64: u.ausweis.data.toString("base64") }] : []),
+    ];
+    p = { bytes: u.gewa1 };
+  } else {
+    const cover = await anschreiben({ anschrift: amtAnschrift(amt) ?? [amtName(amt)], betreff: betreff(u), text: begleittext(u), kanal, faxAn: kanal === "fax" ? v.empfaenger : undefined });
+    const pk = await paket({ cover, gewa1: u.gewa1, ausweis: u.ausweis });
+    p = pk;
+    dokumente = [{ name: `Gewerbeanzeige-${u.o.orderNumber}.pdf`, mime: "application/pdf", inhaltBase64: Buffer.from(pk.bytes).toString("base64") }];
+  }
+
+  if (!apiConfigured()) {
+    // Noch keine API angeschlossen: nur im Testmodus erlaubt (wegeFuer sperrt den echten Versand).
+    await setze(v.id, { status: "gesendet", anbieter: "test", seiten: p.seiten ?? null, protokollEnc: encrypt(await eigenesProtokoll(v, u, p, null)) });
     return { ok: true };
   }
+
+  const name = amtName(amt);
+  let st: SendungsStand;
   try {
-    const job = await sendLetter(p.bytes, `${u.o.orderNumber} Gewerbeanzeige`, test);
-    const protokoll = await protokollPdf(`Versandprotokoll Brief${test ? " (Testlauf)" : ""}`, [
-      ["Zeitpunkt", fmt(new Date())],
-      ["Auftrag", u.o.orderNumber],
-      ["Empfänger", v.empfaenger],
-      ["Dienst", "LetterXpress (Druck, Kuvertierung, Einlieferung bei der Deutschen Post)"],
-      ["Druckauftrag", job.id],
-      ["Versandart", job.einschreiben === "r1" ? "Einschreiben Einwurf" : job.einschreiben === "r2" ? "Einschreiben" : "Standardbrief"],
-      ["Seiten", String(p.seiten)],
-      ["SHA-256 des Dokuments", sha(p.bytes)],
-      ["Status beim Dienst", test ? `${job.status} (Testmodus: nur in der Postbox, nicht gedruckt)` : job.status],
-    ], "Die Sendungsnummer des Einschreibens erscheint bei LetterXpress, sobald der Brief eingeliefert ist.");
-    await setze(v.id, { status: "gesendet", anbieter: "letterxpress", externeId: job.id, seiten: p.seiten, protokollEnc: encrypt(protokoll) });
-    return { ok: true };
+    st = await sendeSendung({
+      kanal,
+      referenz: `${u.o.orderNumber}/${kanal}/${v.id}`,
+      test: modus !== "an",
+      empfaenger: {
+        name,
+        ...(kanal === "fax" ? { fax: v.empfaenger } : {}),
+        ...(kanal === "email" ? { email: v.empfaenger } : {}),
+        ...(kanal === "post" ? { anschrift: (amtAnschrift(amt) ?? []).filter((l) => !name.includes(l)) } : {}),
+      },
+      absender: { name: site.company, email: supportEmail() },
+      betreff: betreff(u),
+      text: begleittext(u),
+      dokumente,
+      ...(kanal === "post" ? { einschreiben: process.env.VERSAND_EINSCHREIBEN !== "nein" } : {}),
+    });
   } catch (err) {
     return { ok: false, fehler: (err as Error).message.slice(0, 300) };
   }
+  await setze(v.id, { anbieter: "api", externeId: st.id, seiten: p.seiten ?? null });
+  return speichereStand(v, u, p, st);
+}
+
+/** Antwort der API übernehmen: gesendet → Protokoll speichern; angenommen → läuft; fehlgeschlagen → Fehler. */
+async function speichereStand(v: Versand, u: Unterlagen | null, p: { seiten?: number; bytes?: Uint8Array }, st: SendungsStand): Promise<Versuch> {
+  if (st.status === "angenommen") return { ok: true, laeuft: true };
+  const protokoll = st.protokollBase64 ? Buffer.from(st.protokollBase64, "base64") : u ? await eigenesProtokoll(v, u, p, st) : null;
+  if (st.status === "gesendet") {
+    await setze(v.id, { status: "gesendet", ...(protokoll ? { protokollEnc: encrypt(protokoll) } : {}) });
+    return { ok: true };
+  }
+  if (protokoll) await setze(v.id, { protokollEnc: encrypt(protokoll) });
+  return { ok: false, fehler: st.fehler ?? "Versand fehlgeschlagen" };
 }
 
 /* ------------------------------------------------------------------ */
@@ -310,13 +292,13 @@ async function weiter(orderId: string, amt: Gewerbeamt, actor: string | null): P
 
     let r: Versuch;
     try {
-      r = w.kanal === "fax" ? await perFax(v, u, amt, modus) : w.kanal === "email" ? await perEmail(v, u, modus) : await perPost(v, u, amt, modus);
+      r = await perApi(v, u, amt, modus);
     } catch (err) {
       r = { ok: false, fehler: (err as Error).message.slice(0, 300) };
     }
     if (r.ok && r.laeuft) {
-      await log(orderId, "versand_laeuft", `Fax an ${v.amtName} (${v.empfaenger}) wird gesendet`, actor);
-      return { stand: "laeuft", text: `Fax an ${v.amtName} wird gesendet` };
+      await log(orderId, "versand_laeuft", `${VERSAND_KANAL_LABEL[w.kanal]} an ${v.amtName} (${v.empfaenger}) ist unterwegs`, actor);
+      return { stand: "laeuft", text: `${VERSAND_KANAL_LABEL[w.kanal]} an ${v.amtName} ist unterwegs` };
     }
     if (r.ok) {
       const [fresh] = await db.select().from(schema.versand).where(eq(schema.versand.id, v.id));
@@ -360,45 +342,33 @@ export async function einreichen(orderId: string, opts: { amtId?: number; actor?
   return weiter(orderId, amt, actor);
 }
 
-/** Laufendes Fax beim Anbieter abfragen. Fertig → Protokoll speichern; gescheitert → nächsten Weg versuchen. */
-export async function pruefeFax(v: Versand): Promise<Ergebnis> {
-  if (v.status !== "laeuft" || v.kanal !== "fax" || !v.externeId) return { stand: "nichts", text: "" };
-  let st;
+/** Laufende Sendung bei der API abfragen. Fertig → Protokoll speichern; gescheitert → nächsten Weg versuchen. */
+export async function pruefeSendung(v: Versand): Promise<Ergebnis> {
+  if (v.status !== "laeuft" || !v.externeId || !apiConfigured()) return { stand: "nichts", text: "" };
+  let st: SendungsStand;
   try {
-    st = await faxStatus(v.externeId);
+    st = await sendungsStatus(v.externeId);
   } catch (err) {
-    return { stand: "laeuft", text: `Status nicht abrufbar: ${(err as Error).message}` };
+    return { stand: "laeuft", text: `Stand nicht abrufbar: ${(err as Error).message}` };
   }
-  if (st.status === "SENT") {
-    const bericht = st.reportUrl ? await faxReport(st.reportUrl) : null;
-    const protokoll =
-      bericht ??
-      (await protokollPdf(`Versandprotokoll Fax${v.test ? " (Testlauf)" : ""}`, [
-        ["Zeitpunkt", fmt(new Date())],
-        ["Empfänger", `${v.amtName}, Fax ${v.empfaenger}`],
-        ["Dienst", "sipgate"],
-        ["Vorgangsnummer", v.externeId],
-        ["Seiten", String(st.pageCount ?? v.seiten ?? "–")],
-        ["Ergebnis", "Fax erfolgreich übertragen (Status SENT)"],
-      ]));
-    await setze(v.id, { status: "gesendet", seiten: st.pageCount ?? v.seiten, protokollEnc: encrypt(protokoll) });
+  if (st.status === "angenommen") return { stand: "laeuft", text: `${VERSAND_KANAL_LABEL[v.kanal]} ist unterwegs` };
+  const [o] = await db.select().from(schema.orders).where(eq(schema.orders.id, v.orderId));
+  const u = o ? await unterlagen(o).catch(() => null) : null;
+  const r = await speichereStand(v, u, { seiten: v.seiten ?? undefined }, st);
+  if (r.ok) {
     const [fresh] = await db.select().from(schema.versand).where(eq(schema.versand.id, v.id));
     await abschliessen(fresh);
-    return { stand: "eingereicht", text: "Fax übertragen" };
+    return { stand: "eingereicht", text: `${VERSAND_KANAL_LABEL[v.kanal]} gesendet` };
   }
-  if (st.status === "FAILED") {
-    const bericht = st.reportUrl ? await faxReport(st.reportUrl) : null;
-    await setze(v.id, { status: "fehlgeschlagen", fehler: "Fax nicht übertragen (Status FAILED)", ...(bericht ? { protokollEnc: encrypt(bericht) } : {}) });
-    await log(v.orderId, "versand_fehlgeschlagen", `Fax an ${v.amtName} (${v.empfaenger}) nicht übertragen, nächster Weg wird versucht`, null);
-    const [amt] = v.gewerbeamtId ? await db.select().from(schema.gewerbeaemter).where(eq(schema.gewerbeaemter.id, v.gewerbeamtId)) : [];
-    if (!amt) return { stand: "von_hand", text: "Gewerbeamt nicht mehr im Verzeichnis" };
-    return weiter(v.orderId, amt, v.actor);
-  }
-  return { stand: "laeuft", text: `Fax-Status: ${st.status}` };
+  await setze(v.id, { status: "fehlgeschlagen", fehler: "fehler" in r ? r.fehler : "fehlgeschlagen" });
+  await log(v.orderId, "versand_fehlgeschlagen", `${VERSAND_KANAL_LABEL[v.kanal]} an ${v.amtName} (${v.empfaenger}) fehlgeschlagen, nächster Weg wird versucht`, null);
+  const [amt] = v.gewerbeamtId ? await db.select().from(schema.gewerbeaemter).where(eq(schema.gewerbeaemter.id, v.gewerbeamtId)) : [];
+  if (!amt) return { stand: "von_hand", text: "Gewerbeamt nicht mehr im Verzeichnis" };
+  return weiter(v.orderId, amt, v.actor);
 }
 
-/** Nach der Bestellung: Fax-Status bis zu ~4 Minuten lang abfragen (Funktion läuft höchstens 5 Minuten). */
-export async function wartenAufFax(orderId: string, bisMs = 240_000) {
+/** Nach der Bestellung: Stand einer laufenden Sendung bis zu ~4 Minuten lang abfragen (Funktion läuft höchstens 5 Minuten). */
+export async function wartenAufVersand(orderId: string, bisMs = 240_000) {
   const ende = Date.now() + bisMs;
   while (Date.now() < ende) {
     await new Promise((r) => setTimeout(r, 20_000));
@@ -408,15 +378,13 @@ export async function wartenAufFax(orderId: string, bisMs = 240_000) {
       .where(and(eq(schema.versand.orderId, orderId), eq(schema.versand.status, "laeuft")))
       .limit(1);
     if (!v) return;
-    const r = await pruefeFax(v);
-    if (r.stand !== "laeuft") {
-      // Gescheitertes Fax kann ein neues Fax nicht auslösen (E-Mail und Post laufen sofort), daher fertig.
-      return;
-    }
+    const r = await pruefeSendung(v);
+    // „laeuft“: dieselbe oder schon die nächste Sendung (nach einem Fehlschlag) ist unterwegs, also weiter abfragen.
+    if (r.stand !== "laeuft") return;
   }
 }
 
-/** Alle laufenden Faxe prüfen (täglicher Job und Verwaltung). Faxe älter als 24 Stunden ohne Ergebnis gelten als gescheitert. */
+/** Alle laufenden Sendungen prüfen (täglicher Job und Verwaltung). Ohne Ergebnis nach 24 Stunden gelten sie als gescheitert. */
 export async function pruefeLaufende(orderId?: string) {
   const rows = await db
     .select()
@@ -425,7 +393,7 @@ export async function pruefeLaufende(orderId?: string) {
     .orderBy(desc(schema.versand.createdAt))
     .limit(50);
   for (const v of rows) {
-    const r = await pruefeFax(v);
+    const r = await pruefeSendung(v);
     if (r.stand === "laeuft" && v.createdAt < new Date(Date.now() - 86400_000)) {
       await setze(v.id, { status: "fehlgeschlagen", fehler: "Kein Ergebnis nach 24 Stunden" });
       const [amt] = v.gewerbeamtId ? await db.select().from(schema.gewerbeaemter).where(eq(schema.gewerbeaemter.id, v.gewerbeamtId)) : [];

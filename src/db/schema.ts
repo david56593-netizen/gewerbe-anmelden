@@ -152,7 +152,7 @@ export const versand = pgTable(
     amtName: text("amt_name").notNull(),
     /** Faxnummer, E-Mail-Adresse oder Anschrift */
     empfaenger: text("empfaenger").notNull(),
-    /** sipgate | smtp | letterxpress | test */
+    /** api = eigene Versand-API, test = simuliert */
     anbieter: text("anbieter").notNull(),
     test: boolean("test").notNull().default(false),
     /** Vorgangsnummer beim Anbieter (Fax-Session, Message-ID, Druckauftrag) */

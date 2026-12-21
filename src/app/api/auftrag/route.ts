@@ -2,7 +2,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { and, count, eq, gt, sql } from "drizzle-orm";
 import { after } from "next/server";
 import { db, schema } from "@/db";
-import { einreichen, wartenAufFax } from "@/lib/einreichen";
+import { einreichen, wartenAufVersand } from "@/lib/einreichen";
 import { sendOrderConfirmation } from "@/lib/order-mail";
 import { LEGAL_FORMS, antragSchema, fmtDmy } from "@/lib/order-input";
 import { encrypt } from "@/lib/storage";
@@ -135,7 +135,7 @@ export async function POST(req: Request) {
       console.error("Einreichen", err);
       return null;
     });
-    if (r?.stand === "laeuft") await wartenAufFax(order.id).catch((err) => console.error("Fax-Status", err));
+    if (r?.stand === "laeuft") await wartenAufVersand(order.id).catch((err) => console.error("Fax-Status", err));
   });
   return Response.json({ ok: true, auftrag: order.orderNumber, token, weiter: `/auftrag/${token}/bezahlen` });
 }

@@ -124,7 +124,7 @@ export function CheckDispatchButton({ id }: { id: string }) {
   return (
     <form action={action} className="space-y-2">
       <input type="hidden" name="id" value={id} />
-      <button className="btn-secondary !px-4 !py-2" disabled={pending}>{pending ? "Fragt ab …" : "Fax-Stand abfragen"}</button>
+      <button className="btn-secondary !px-4 !py-2" disabled={pending}>{pending ? "Fragt ab …" : "Versand-Stand abfragen"}</button>
       <Feedback state={state} />
     </form>
   );
