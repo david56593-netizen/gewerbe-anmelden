@@ -3,12 +3,13 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { ConfirmPaymentButton, DeleteIdButton, NoteForm, StatusForm, SubmittedForm } from "@/components/admin/OrderForms";
+import { AutoSubmitButton, CheckDispatchButton, ConfirmPaymentButton, DeleteIdButton, NoteForm, StatusForm, SubmittedForm } from "@/components/admin/OrderForms";
 import { Panel, fmtDateTime } from "@/components/admin/ui";
 import { GewerbeamtCard } from "@/components/admin/GewerbeamtCard";
 import { CHANNEL_LABEL, PAYMENT_LABEL, PAYMENT_STATUS, STATUS, antragOf, formatEuro, logView, orderDetail, statusInfo } from "@/lib/admin/data";
 import { findGewerbeamt } from "@/lib/admin/gewerbeamt";
 import { requireAdmin } from "@/lib/admin/session";
+import { VERSAND_KANAL_LABEL, amtName, amtVersand, pruefeLaufende, versandListe, wegeFuer } from "@/lib/einreichen";
 import { KIND_LABEL, LEGAL_FORMS, REASON_LABEL, fmtDmy, type Antrag } from "@/lib/order-input";
 
 export const metadata: Metadata = { title: "Auftrag" };
@@ -54,6 +55,8 @@ async function Detail({ params }: PageProps<"/admin/auftrag/[id]">) {
   await connection();
   const admin = await requireAdmin();
   const { id } = await params;
+  // Laufende Faxe zu diesem Auftrag zuerst beim Anbieter abfragen, damit der Stand aktuell ist.
+  await pruefeLaufende(id).catch(() => null);
   const detail = await orderDetail(id);
   if (!detail) notFound();
   const { order: o, uploads, events, payments, invoice } = detail;
@@ -64,6 +67,11 @@ async function Detail({ params }: PageProps<"/admin/auftrag/[id]">) {
   const ausweis = uploads.find((u) => u.kind === "ausweis" && !u.deletedAt);
   const treffer = await findGewerbeamt(o.businessPostalCode, o.businessCity).catch(() => null);
   const vorschlag = treffer?.kandidaten[0]?.aemter.find((a) => a.rang === 1);
+  const versand = await versandListe(o.id);
+  const modus = amtVersand();
+  const offen = (o.status === "eingegangen" || o.status === "bezahlt") && !o.submittedAt;
+  const laeuft = versand.some((v) => v.status === "laeuft");
+  const wege = vorschlag ? wegeFuer(vorschlag, modus === "aus" ? "an" : modus) : [];
 
   return (
     <div className="space-y-5">
@@ -202,7 +210,57 @@ async function Detail({ params }: PageProps<"/admin/auftrag/[id]">) {
               </div>
             )}
           </Panel>
-          <Panel title="Beim Gewerbeamt einreichen">
+          <Panel title="Versand ans Gewerbeamt">
+            <p className="mb-3 text-xs text-slate-500">
+              Reihenfolge: Fax, dann E-Mail, zuletzt Post. Modus:{" "}
+              <b>{modus === "an" ? "echter Versand" : modus === "test" ? "Test (nichts geht an ein Amt)" : "automatisch aus, der Knopf sendet echt"}</b>
+            </p>
+            {versand.length > 0 ? (
+              <ul className="mb-3 space-y-2 text-sm">
+                {versand.map((v) => (
+                  <li key={v.id} className="rounded-sm border border-line p-2">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="font-semibold">
+                        {VERSAND_KANAL_LABEL[v.kanal] ?? v.kanal}
+                        {v.test ? " · Test" : ""}
+                      </span>
+                      <span className={v.status === "gesendet" ? "text-green-700" : v.status === "fehlgeschlagen" ? "text-red-700" : "text-amber-700"}>
+                        {v.status === "gesendet" ? "✓ gesendet" : v.status === "fehlgeschlagen" ? "fehlgeschlagen" : "läuft …"}
+                      </span>
+                    </div>
+                    <div className="text-slate-600">{v.amtName} · {v.empfaenger}</div>
+                    <div className="text-xs text-slate-500">
+                      {fmtDateTime(v.createdAt)}
+                      {v.seiten ? ` · ${v.seiten} Seiten` : ""}
+                      {v.externeId ? ` · Vorgang ${v.externeId}` : ""}
+                      {v.anbieter !== "test" ? ` · ${v.anbieter}` : " · simuliert"}
+                    </div>
+                    {v.fehler && <div className="text-xs text-red-700">{v.fehler}</div>}
+                    {v.hatProtokoll && (
+                      <a href={`/admin/versand/${v.id}`} target="_blank" rel="noopener" className="text-xs text-brand-500 underline">Versandprotokoll (PDF)</a>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="mb-3 text-sm text-slate-600">Noch kein Versand.</p>
+            )}
+            {laeuft && <CheckDispatchButton id={o.id} />}
+            {offen && !laeuft && vorschlag && (
+              <div className="space-y-2">
+                <ul className="text-xs text-slate-600">
+                  {wege.map((w) => (
+                    <li key={w.kanal}>
+                      {VERSAND_KANAL_LABEL[w.kanal]}: {w.grund ? <span className="text-slate-400">{w.grund}</span> : w.empfaenger}
+                    </li>
+                  ))}
+                </ul>
+                <AutoSubmitButton id={o.id} amtId={vorschlag.id} label={`Jetzt an ${amtName(vorschlag)} senden`} />
+                {treffer?.sicherheit !== "eindeutig" && <p className="text-xs text-amber-700">Amt ist nicht eindeutig zugeordnet. Bitte vorher prüfen.</p>}
+              </div>
+            )}
+          </Panel>
+          <Panel title="Von Hand als eingereicht markieren">
             {o.submittedAt && (
               <p className="mb-3 rounded-sm bg-indigo-50 p-3 text-sm text-indigo-900">
                 Eingereicht am {fmtDateTime(o.submittedAt)} bei {o.authorityName} per {CHANNEL_LABEL[o.submissionChannel ?? ""] ?? o.submissionChannel}.

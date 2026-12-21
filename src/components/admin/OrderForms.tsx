@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { confirmPayment, deleteIdNow, markSubmitted, saveNote, setStatus, type ActionState } from "@/lib/admin/order-actions";
+import { checkDispatch, confirmPayment, deleteIdNow, markSubmitted, saveNote, setStatus, submitAutomatically, type ActionState } from "@/lib/admin/order-actions";
 
 type Action = (prev: ActionState, form: FormData) => Promise<ActionState>;
 
@@ -101,6 +101,30 @@ export function DeleteIdButton({ id }: { id: string }) {
       <button className="rounded-sm border border-red-300 bg-white px-3 py-1.5 text-sm font-semibold text-red-700 hover:bg-red-50" disabled={pending}>
         {pending ? "Löscht …" : "Ausweiskopie jetzt löschen"}
       </button>
+      <Feedback state={state} />
+    </form>
+  );
+}
+
+/** Automatisch einreichen (Fax → E-Mail → Post) beim vorgeschlagenen oder gewählten Amt. */
+export function AutoSubmitButton({ id, amtId, label }: { id: string; amtId?: number; label: string }) {
+  const [state, action, pending] = useAct(submitAutomatically);
+  return (
+    <form action={action} className="space-y-2">
+      <input type="hidden" name="id" value={id} />
+      {amtId ? <input type="hidden" name="amtId" value={amtId} /> : null}
+      <button className="btn-primary !px-4 !py-2" disabled={pending}>{pending ? "Wird gesendet …" : label}</button>
+      <Feedback state={state} />
+    </form>
+  );
+}
+
+export function CheckDispatchButton({ id }: { id: string }) {
+  const [state, action, pending] = useAct(checkDispatch);
+  return (
+    <form action={action} className="space-y-2">
+      <input type="hidden" name="id" value={id} />
+      <button className="btn-secondary !px-4 !py-2" disabled={pending}>{pending ? "Fragt ab …" : "Fax-Stand abfragen"}</button>
       <Feedback state={state} />
     </form>
   );

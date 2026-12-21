@@ -13,7 +13,7 @@ const nextConfig: NextConfig = {
     return [{ source: "/", destination: "/index.html" }];
   },
   // Der Vordruck wird auch serverseitig gebraucht (PDF in der Verwaltung).
-  outputFileTracingIncludes: { "/admin/gewa1/[id]": ["./gewa1.pdf"] },
+  outputFileTracingIncludes: { "/admin/**": ["./gewa1.pdf"], "/api/auftrag": ["./gewa1.pdf"] },
   async headers() {
     return [
       {

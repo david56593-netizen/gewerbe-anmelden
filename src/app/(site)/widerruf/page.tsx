@@ -31,9 +31,9 @@ export default function Page() {
         <p>Bei der Bestellung bestätigen Sie mit einem eigenen Haken:</p>
         <blockquote className="border-l-4 border-brand-500 pl-4 italic">{WAIVER_TEXT}</blockquote>
         <p>
-          Wir prüfen Ihre Angaben und reichen Ihre Gewerbeanmeldung danach beim zuständigen Gewerbeamt ein, in der Regel nach
-          Zahlungseingang. Mit der Einreichung ist unsere Leistung vollständig erbracht und das Widerrufsrecht erlischt. Bis dahin können
-          Sie jederzeit widerrufen und schulden dann nichts. Bereits Gezahltes erstatten wir vollständig.
+          Wir reichen Ihre Gewerbeanmeldung deshalb direkt nach Ihrer Bestellung beim zuständigen Gewerbeamt ein, auch bevor Ihre Zahlung
+          eingegangen ist. Mit der Einreichung ist unsere Leistung vollständig erbracht und das Widerrufsrecht erlischt. Solange wir noch
+          nicht eingereicht haben, können Sie widerrufen und schulden dann nichts. Bereits Gezahltes erstatten wir vollständig.
         </p>
       </div>
 

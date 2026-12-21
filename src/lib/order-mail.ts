@@ -53,7 +53,7 @@ async function once(orderId: string, kind: string, build: (o: Order, m: MailOrde
 export const sendOrderConfirmation = (orderId: string) => once(orderId, "bestaetigung", (_o, m) => bestellbestaetigung(m));
 
 /** Nach Zahlungseingang (Stripe oder von Hand). */
-export const sendPaymentReceived = (orderId: string) => once(orderId, "zahlung_mail", (_o, m) => zahlungErhalten(m));
+export const sendPaymentReceived = (orderId: string) => once(orderId, "zahlung_mail", (o, m) => zahlungErhalten(m, !!o.submittedAt));
 
 /** Beim Gewerbeamt eingereicht (einmal je Auftrag; bei offener Zahlung mit Bezahl-Kasten). */
 export const sendSubmitted = (orderId: string) => once(orderId, "eingereicht_mail", (o, m) => eingereicht(m, !!o.paidAt));

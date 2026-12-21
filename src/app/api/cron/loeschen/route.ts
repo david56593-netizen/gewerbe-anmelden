@@ -48,7 +48,9 @@ export async function GET(req: Request) {
       .where(and(closed, lt(schema.orders.closedAt, dataCut), isNotNull(schema.orders.dataEnc)))
       .returning({ id: schema.orders.id });
     if (res.length) {
-      await tx.insert(schema.orderEvents).values(res.map((r) => ({ orderId: r.id, type: "geloescht", note: "Antragsdaten nach Ablauf der Frist gelöscht" })));
+      // Versandprotokolle (Faxbericht mit Seitenvorschau, Brief) enthalten Antragsdaten: mitlöschen, Eckdaten bleiben.
+      await tx.update(schema.versand).set({ protokollEnc: null }).where(inArray(schema.versand.orderId, res.map((r) => r.id)));
+      await tx.insert(schema.orderEvents).values(res.map((r) => ({ orderId: r.id, type: "geloescht", note: "Antragsdaten und Versandprotokolle nach Ablauf der Frist gelöscht" })));
     }
     return res.length;
   });

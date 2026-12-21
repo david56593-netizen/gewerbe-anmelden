@@ -14,6 +14,7 @@ import {
   uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
 
 const bytea = customType<{ data: Buffer; driverData: Buffer }>({ dataType: () => "bytea" });
 
@@ -130,6 +131,45 @@ export const orderEvents = pgTable(
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index("order_events_order_idx").on(t.orderId, t.createdAt)],
+);
+
+/**
+ * Versand des Antrags ans Gewerbeamt (Fax, E-Mail, Post) mit Versandprotokoll. Je Auftrag höchstens ein Versuch,
+ * der läuft oder geklappt hat (Index unten); gescheiterte Versuche bleiben als Nachweis stehen.
+ */
+export const versand = pgTable(
+  "versand",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    orderId: uuid("order_id")
+      .notNull()
+      .references(() => orders.id, { onDelete: "cascade" }),
+    /** fax | email | post */
+    kanal: text("kanal").notNull(),
+    /** laeuft | gesendet | fehlgeschlagen */
+    status: text("status").notNull().default("laeuft"),
+    gewerbeamtId: integer("gewerbeamt_id"),
+    amtName: text("amt_name").notNull(),
+    /** Faxnummer, E-Mail-Adresse oder Anschrift */
+    empfaenger: text("empfaenger").notNull(),
+    /** sipgate | smtp | letterxpress | test */
+    anbieter: text("anbieter").notNull(),
+    test: boolean("test").notNull().default(false),
+    /** Vorgangsnummer beim Anbieter (Fax-Session, Message-ID, Druckauftrag) */
+    externeId: text("externe_id"),
+    seiten: integer("seiten"),
+    fehler: text("fehler"),
+    /** Versandprotokoll als PDF, verschlüsselt (enthält personenbezogene Daten) */
+    protokollEnc: bytea("protokoll_enc"),
+    actor: text("actor"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+    abgeschlossenAt: timestamp("abgeschlossen_at", { withTimezone: true }),
+  },
+  (t) => [
+    index("versand_order_idx").on(t.orderId, t.createdAt),
+    uniqueIndex("versand_aktiv_idx").on(t.orderId).where(sql`${t.status} in ('laeuft', 'gesendet')`),
+  ],
 );
 
 /** Zahlungsversuche (Stripe Checkout oder Überweisung), wie beim Grundbuchportal. */
@@ -338,4 +378,5 @@ export const verzeichnisImporte = pgTable("verzeichnis_importe", {
 export type Gewerbeamt = typeof gewerbeaemter.$inferSelect;
 
 export type Order = typeof orders.$inferSelect;
+export type Versand = typeof versand.$inferSelect;
 export type OrderStatus = (typeof orderStatus.enumValues)[number];

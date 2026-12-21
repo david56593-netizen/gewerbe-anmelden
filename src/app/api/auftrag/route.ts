@@ -2,6 +2,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { and, count, eq, gt, sql } from "drizzle-orm";
 import { after } from "next/server";
 import { db, schema } from "@/db";
+import { einreichen, wartenAufFax } from "@/lib/einreichen";
 import { sendOrderConfirmation } from "@/lib/order-mail";
 import { LEGAL_FORMS, antragSchema, fmtDmy } from "@/lib/order-input";
 import { encrypt } from "@/lib/storage";
@@ -17,6 +18,9 @@ import { encrypt } from "@/lib/storage";
 const MAX_ID_BYTES = 4 * 1024 * 1024;
 const MAX_SIG_BYTES = 400 * 1024;
 const MAX_PER_IP_HOUR = 10;
+
+/** Genug Zeit, um nach der Antwort ein Fax zu senden und sein Ergebnis abzuwarten. */
+export const maxDuration = 300;
 
 const sha256 = (s: string) => createHash("sha256").update(s).digest("hex");
 const fail = (status: number, fehler: string, felder?: string[]) => Response.json({ ok: false, fehler, felder }, { status });
@@ -123,7 +127,15 @@ export async function POST(req: Request) {
     return o;
   });
 
-  // Bestellbestätigung mit Zahlungslink nach der Antwort verschicken, damit der Kunde nicht wartet.
-  after(() => sendOrderConfirmation(order.id).catch((err) => console.error("Bestellbestätigung", err)));
+  // Nach der Antwort, damit der Kunde nicht wartet: Bestellbestätigung mit Zahlungslink, dann sofort beim
+  // Gewerbeamt einreichen (Fax → E-Mail → Post, unabhängig von der Zahlung) und ein laufendes Fax verfolgen.
+  after(async () => {
+    await sendOrderConfirmation(order.id).catch((err) => console.error("Bestellbestätigung", err));
+    const r = await einreichen(order.id).catch((err) => {
+      console.error("Einreichen", err);
+      return null;
+    });
+    if (r?.stand === "laeuft") await wartenAufFax(order.id).catch((err) => console.error("Fax-Status", err));
+  });
   return Response.json({ ok: true, auftrag: order.orderNumber, token, weiter: `/auftrag/${token}/bezahlen` });
 }

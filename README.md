@@ -83,5 +83,7 @@ npm run dev                  # http://localhost:3000, Verwaltung unter /admin
 
 - Antrag an `POST /api/auftrag` anschließen (Absenden in `index.html`).
 - Rechnungen als PDF, wie beim Grundbuchportal.
-- Rechtstexte (Impressum, Datenschutz, AGB, Widerrufsbelehrung). Die Bestellbestätigung verweist bisher auf den Abschnitt Kontakt der Startseite.
-- Verzeichnis der Gewerbeämter mit E-Mail und Fax, danach automatischer Versand.
+- **Automatischer Versand ans Gewerbeamt** (`src/lib/einreichen.ts`): direkt nach der Bestellung, unabhängig von der Zahlung,
+  zuerst per Fax (sipgate), dann E-Mail, zuletzt Brief (LetterXpress), je Versuch ein Versandprotokoll in der Verwaltung.
+  Live erst mit `AMT_VERSAND=an` und den Zugangsdaten für sipgate, SMTP und LetterXpress. Vorher die Testaufträge
+  mit Testdaten stornieren, damit sie nicht an echte Ämter gehen.
