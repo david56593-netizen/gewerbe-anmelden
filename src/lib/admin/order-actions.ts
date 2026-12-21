@@ -2,6 +2,8 @@
 
 import { and, eq, isNotNull } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
+import { einreichen, pruefeLaufende, wartenAufVersand } from "@/lib/einreichen";
 import { db, schema } from "@/db";
 import type { OrderStatus } from "@/db/schema";
 import { CHANNEL_LABEL, CLOSED, isStatus, statusInfo } from "./data";
@@ -97,4 +99,28 @@ export async function deleteIdNow(_prev: ActionState, form: FormData): Promise<A
   await log(id, "ausweis_geloescht", "Ausweiskopie gelöscht", admin.email);
   revalidatePath(`/admin/auftrag/${id}`);
   return { ok: "Ausweiskopie gelöscht." };
+}
+
+/** Jetzt automatisch einreichen (Fax → E-Mail → Post), optional bei einem von Hand gewählten Amt. */
+export async function submitAutomatically(_prev: ActionState, form: FormData): Promise<ActionState> {
+  const admin = await requireAdmin();
+  const id = text(form.get("id"), 40);
+  const amtId = Number(text(form.get("amtId"), 12)) || undefined;
+  if (!uuidOk(id)) return { error: "Ungültige Eingabe." };
+  const r = await einreichen(id, { amtId, actor: admin.email });
+  if (r.stand === "laeuft") after(() => wartenAufVersand(id).catch((err) => console.error("Fax-Status", err)));
+  revalidatePath(`/admin/auftrag/${id}`);
+  if (r.stand === "eingereicht") return { ok: r.text };
+  if (r.stand === "laeuft") return { ok: `${r.text}. Das Ergebnis erscheint hier in ein bis zwei Minuten.` };
+  return { error: r.text };
+}
+
+/** Stand eines laufenden Faxes beim Anbieter abfragen. */
+export async function checkDispatch(_prev: ActionState, form: FormData): Promise<ActionState> {
+  await requireAdmin();
+  const id = text(form.get("id"), 40);
+  if (!uuidOk(id)) return { error: "Ungültige Eingabe." };
+  await pruefeLaufende(id);
+  revalidatePath(`/admin/auftrag/${id}`);
+  return { ok: "Stand abgefragt." };
 }

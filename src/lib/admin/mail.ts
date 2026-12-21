@@ -11,7 +11,7 @@ import { LOGO_CID, LOGO_PNG_BASE64 } from "@/lib/mail/logo";
  * Ohne diese Werte läuft der Versand im Testmodus (nichts wird verschickt, aber protokolliert).
  */
 
-export type MailResult = { status: "gesendet" | "fehlgeschlagen"; ref?: string; error?: string; provider: string };
+export type MailResult = { status: "gesendet" | "fehlgeschlagen"; ref?: string; error?: string; provider: string; /** Antwort des Mailservers, z. B. „250 2.0.0 Ok: queued as …“ */ response?: string; accepted?: string[] };
 
 export function mailConfigured() {
   return !!(process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS && process.env.MAIL_FROM);
@@ -28,6 +28,10 @@ export async function sendMail(input: {
   /** HTML-Fassung (Kunden-Mails). Der Text bleibt als Alternative für Mailprogramme ohne HTML. */
   html?: string;
   attachment?: { filename: string; content: Buffer };
+  /** Weitere Anhänge mit eigenem Typ (z. B. Ausweiskopie als JPG). */
+  attachments?: { filename: string; content: Buffer; contentType: string }[];
+  /** Antworten an diese Adresse statt an MAIL_REPLY_TO. */
+  replyTo?: string;
 }): Promise<MailResult> {
   if (!mailConfigured()) {
     return { status: "gesendet", ref: `test-${Date.now()}`, provider: "test" };
@@ -48,12 +52,13 @@ export async function sendMail(input: {
     const info = await transport.sendMail({
       from: process.env.MAIL_FROM,
       to: input.to,
-      replyTo: process.env.MAIL_REPLY_TO || undefined,
+      replyTo: input.replyTo || process.env.MAIL_REPLY_TO || undefined,
       subject: input.subject,
       text: input.text,
       html: input.html,
       attachments: [
         ...(input.attachment ? [{ filename: input.attachment.filename, content: input.attachment.content, contentType: "application/pdf" }] : []),
+        ...(input.attachments ?? []),
         // Logo als eingebettetes Bild für die HTML-Vorlagen (src="cid:…")
         ...(input.html?.includes(`cid:${LOGO_CID}`)
           ? [{ filename: "logo.png", content: Buffer.from(LOGO_PNG_BASE64, "base64"), contentType: "image/png", cid: LOGO_CID, contentDisposition: "inline" as const }]
@@ -61,7 +66,7 @@ export async function sendMail(input: {
       ],
     });
     if (info.rejected?.length) return { status: "fehlgeschlagen", error: `Abgelehnt: ${info.rejected.join(", ")}`, provider: "smtp" };
-    return { status: "gesendet", ref: info.messageId, provider: "smtp" };
+    return { status: "gesendet", ref: info.messageId, provider: "smtp", response: info.response, accepted: (info.accepted ?? []).map(String) };
   } catch (err) {
     return { status: "fehlgeschlagen", error: (err as Error).message.slice(0, 300), provider: "smtp" };
   }

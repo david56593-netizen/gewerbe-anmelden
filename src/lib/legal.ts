@@ -123,7 +123,7 @@ export function agb(): Section[] {
     {
       title: "§ 3 Unsere Leistung",
       paragraphs: [
-        "Wir erbringen folgende Dienstleistung: Wir übertragen Ihre Angaben in den amtlichen Vordruck der Gewerbeanzeige (Anlage 1 zur Gewerbeanzeigeverordnung, „GewA 1“), prüfen sie auf Vollständigkeit und offensichtliche Fehler, ermitteln das zuständige Gewerbeamt und reichen die Gewerbeanzeige dort ein. Je nachdem, was das Amt annimmt, senden wir sie per E-Mail, per Fax oder per Post.",
+        "Wir erbringen folgende Dienstleistung: Wir übertragen Ihre Angaben in den amtlichen Vordruck der Gewerbeanzeige (Anlage 1 zur Gewerbeanzeigeverordnung, „GewA 1“), prüfen sie auf Vollständigkeit und offensichtliche Fehler, ermitteln das zuständige Gewerbeamt und reichen die Gewerbeanzeige dort ein. Wir senden sie per Fax, wenn das Amt eine Faxnummer hat. Klappt das nicht, senden wir sie per E-Mail und, wenn auch das nicht möglich ist, per Post. Jeden Versand halten wir in einem Versandprotokoll fest.",
         "Die Gewerbeanzeige ist Ihre eigene Anzeige: Sie wird in Ihrem Namen erstattet, enthält Ihre Angaben und trägt die Unterschrift, die Sie bei der Bestellung geleistet haben. Wir übermitteln Ihr Schreiben und treten gegenüber dem Amt nicht als Ihr Vertreter auf.",
         "Mit der Einreichung beim zuständigen Gewerbeamt ist unsere Leistung vollständig erbracht. Wir informieren Sie per E-Mail darüber, wann und auf welchem Weg wir eingereicht haben.",
         "Nicht zu unserer Leistung gehören: die Entscheidung und die Bestätigung des Gewerbeamts (Empfangsbescheinigung nach § 15 GewO, „Gewerbeschein“); die Bearbeitungsdauer beim Amt; behördliche Erlaubnisse, Genehmigungen und Eintragungen (z. B. nach § 34c GewO, Handwerksrolle, Handelsregister); der Fragebogen zur steuerlichen Erfassung beim Finanzamt; eine Rechts-, Steuer- oder Gründungsberatung. Das Amt schickt seine Bestätigung und seinen Gebührenbescheid direkt an Sie.",
@@ -157,7 +157,7 @@ export function agb(): Section[] {
     {
       title: "§ 7 Ausführung",
       paragraphs: [
-        "Haben Sie bei der Bestellung verlangt, dass wir sofort beginnen, prüfen wir Ihre Angaben gleich nach dem Auftrag. Die Einreichung beim Gewerbeamt erfolgt in der Regel nach Eingang Ihrer Zahlung, meist am selben oder nächsten Werktag.",
+        "Haben Sie bei der Bestellung verlangt, dass wir sofort beginnen, reichen wir Ihre Gewerbeanzeige unmittelbar nach dem Auftrag beim zuständigen Gewerbeamt ein, unabhängig davon, ob Ihre Zahlung schon eingegangen ist. Lässt sich das zuständige Amt nicht eindeutig bestimmen oder scheitert der Versand, reichen wir von Hand ein, in der Regel am selben oder nächsten Werktag.",
         "Fehlen Angaben oder sind sie widersprüchlich, melden wir uns per E-Mail oder Telefon. Bis Sie geantwortet haben, ruht die Bearbeitung.",
         "Auf die Bearbeitungszeit des Amts haben wir keinen Einfluss.",
       ],
@@ -238,7 +238,8 @@ export function datenschutz(): Section[] {
     {
       title: "5. Weitergabe an das Gewerbeamt",
       paragraphs: [
-        "Zur Ausführung des Auftrags übermitteln wir Ihre Gewerbeanzeige mit Ihrer Unterschrift und, falls hochgeladen, der Ausweiskopie an das für Ihren Betrieb zuständige Gewerbeamt, je nach Amt per E-Mail, Fax oder Post. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO.",
+        "Zur Ausführung des Auftrags übermitteln wir Ihre Gewerbeanzeige mit Ihrer Unterschrift und, falls hochgeladen, der Ausweiskopie an das für Ihren Betrieb zuständige Gewerbeamt: per Fax, wenn das Amt eine Faxnummer hat, sonst per E-Mail und als letzter Weg per Post. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO.",
+        "Fax, E-Mail und Briefe an das Gewerbeamt versenden wir über unsere eigene Versandschnittstelle beziehungsweise die von uns beauftragten Versanddienstleister, mit denen Verträge zur Auftragsverarbeitung bestehen. Briefe werden gedruckt, kuvertiert und bei einem Postdienstleister eingeliefert. Zu jedem Versand speichern wir ein Versandprotokoll als Nachweis. Es enthält Angaben aus Ihrer Gewerbeanzeige und wird zusammen mit den Antragsdaten gelöscht.",
         "Das Gewerbeamt verarbeitet die Daten in eigener Verantwortung. Es ist gesetzlich verpflichtet, Daten aus der Gewerbeanzeige an weitere Stellen weiterzugeben, unter anderem an das Finanzamt, die Industrie- und Handelskammer oder Handwerkskammer, die Berufsgenossenschaft, die Agentur für Arbeit und das Statistische Landesamt (§ 14 Abs. 8 bis 14 GewO). Darauf haben wir keinen Einfluss.",
         "Wir führen zu jedem Auftrag fest, welches Amt ihn wann auf welchem Weg erhalten hat.",
       ],

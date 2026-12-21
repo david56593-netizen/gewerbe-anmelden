@@ -106,8 +106,7 @@ export function bestellbestaetigung(o: MailOrder): RenderedMail {
         type: "steps",
         items: [
           { title: "Auftrag erhalten", text: "Ihre Angaben liegen uns vor.", done: true },
-          { title: "Prüfung", text: "Wir prüfen Ihre Angaben und melden uns, falls etwas fehlt." },
-          { title: "Einreichung beim Gewerbeamt", text: "Wir reichen Ihre Gewerbeanmeldung beim zuständigen Gewerbeamt ein und sagen Ihnen per E-Mail Bescheid." },
+          { title: "Einreichung beim Gewerbeamt", text: "Wir senden Ihre Gewerbeanmeldung direkt an das zuständige Gewerbeamt (per Fax, E-Mail oder Post) und sagen Ihnen per E-Mail Bescheid." },
           { title: "Bestätigung vom Amt", text: "Das Gewerbeamt schickt Ihnen die Bestätigung (Gewerbeschein) und seinen Gebührenbescheid direkt." },
         ],
       },
@@ -134,14 +133,19 @@ export function bestellbestaetigung(o: MailOrder): RenderedMail {
 /* 2. Zahlung erhalten                                                 */
 /* ------------------------------------------------------------------ */
 
-export function zahlungErhalten(o: MailOrder): RenderedMail {
+export function zahlungErhalten(o: MailOrder, submitted = false): RenderedMail {
   return renderMail({
     subject: `Zahlung erhalten – Auftrag ${o.orderNumber}`,
     preheader: `Vielen Dank, Ihre Zahlung über ${euro(o.priceCents)} ist bei uns eingegangen.`,
     greeting: greeting(o),
     blocks: [
       { type: "box", tone: "ok", title: "Zahlung eingegangen", lines: [`Ihre Zahlung über **${euro(o.priceCents)}** für den Auftrag **${o.orderNumber}** ist bei uns eingegangen. Vielen Dank.`] },
-      { type: "p", text: "Wir kümmern uns jetzt um Ihre Gewerbeanmeldung und melden uns, sobald sie beim Gewerbeamt eingereicht ist." },
+      {
+        type: "p",
+        text: submitted
+          ? "Ihre Gewerbeanmeldung haben wir bereits beim Gewerbeamt eingereicht. Die Bestätigung (Gewerbeschein) und den Gebührenbescheid schickt Ihnen das Amt direkt."
+          : "Wir kümmern uns jetzt um Ihre Gewerbeanmeldung und melden uns, sobald sie beim Gewerbeamt eingereicht ist.",
+      },
       orderFacts(o),
     ],
   });

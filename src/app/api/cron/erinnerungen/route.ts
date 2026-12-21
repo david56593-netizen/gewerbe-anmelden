@@ -1,6 +1,7 @@
 import { and, gt, isNull, lt, notInArray } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { cronAuthorized } from "@/lib/cron/auth";
+import { pruefeLaufende } from "@/lib/einreichen";
 import { ERINNERUNGEN } from "@/lib/mail/customer";
 import { alreadySent, sendReminder } from "@/lib/order-mail";
 
@@ -14,6 +15,8 @@ const DAY = 86_400_000;
 export async function GET(request: Request) {
   if (!cronAuthorized(request)) return new Response("Nicht erlaubt", { status: 401 });
   const now = Date.now();
+  // Nebenbei: Faxe ans Gewerbeamt, deren Ergebnis noch aussteht, beim Anbieter abfragen.
+  await pruefeLaufende().catch((err) => console.error("Fax-Status", err));
   const result: Record<string, number> = Object.fromEntries(ERINNERUNGEN.map((e) => [e.kind, 0]));
 
   const candidates = await db
